@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+*.zip
+.DS_Store
+.coverage
+.ruff_cache/

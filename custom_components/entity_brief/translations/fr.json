@@ -1,0 +1,160 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Entity Brief",
+        "description": "Exporte la structure de Home Assistant (pièces, appareils, entités, valeurs possibles) dans un fichier YAML à fournir à une IA. Aucun état n'est exporté.{imported}",
+        "data": {
+          "output_path": "Fichier de sortie",
+          "include_config": "Inclure les entités de configuration",
+          "include_diagnostic": "Inclure les entités de diagnostic",
+          "excluded_integrations": "Intégrations à exclure",
+          "redact_emails": "Masquer les adresses e-mail",
+          "admin_notify_target": "Téléphone admin (facultatif)",
+          "include_packages": "Analyser les packages",
+          "area_buttons": "Un bouton d'export par pièce"
+        },
+        "data_description": {
+          "output_path": "Chemin relatif à /config ou chemin absolu (ex. /share/entity_brief.yaml). /config/www est interdit car public.",
+          "include_config": "Réglages techniques (calibration, mode LED, bouton « vérifier la mise à jour »…). Rarement utiles pour écrire une automatisation, et volumineux.",
+          "include_diagnostic": "Signal, LQI, tension, dernière vue… Les batteries sont toujours conservées, même si cette option est désactivée.",
+          "excluded_integrations": "Intégrations dont aucune entité ne sera exportée (ex. proxmoxve, sentinel, sentinel_report). Réduit fortement la taille du fichier sur une grosse installation.",
+          "redact_emails": "Remplace toute adresse e-mail présente dans un nom (titre de compte repris par une intégration de surveillance, notification…) par [email]. Les entity_id restent inchangés.",
+          "admin_notify_target": "Destinataire des alertes quand une action est nécessaire (par exemple une réparation Watchman), une fois par situation ; une notification persistante est toujours créée. Service notify.mobile_app_* ou entité notify de l'application Companion. Prérempli avec le téléphone déjà choisi dans une autre intégration SDR (Sentinel Report, Deferred Restart, Partition Map…), s'il y en a un.",
+          "include_packages": "Liste chaque fichier de package YAML (nom et première ligne de commentaire, jamais son contenu) avec les entités qu'il crée et celles qu'il cite et qui n'existent plus. L'IA repère ainsi elle-même les packages cassés.",
+          "area_buttons": "Crée un bouton d'export pour chaque pièce, rangé dans cette pièce : les tableaux de bord des pièces l'affichent sans carte à ajouter. Le bouton suit la pièce (création, renommage, suppression)."
+        }
+      }
+    },
+    "error": {
+      "forbidden_www": "Le dossier /config/www est accessible sans authentification : choisissez un autre emplacement.",
+      "dir_missing": "Le dossier de destination n'existe pas. Hors de /config, aucun dossier n'est créé automatiquement : /share n'existe que sur Home Assistant OS et les installations Supervised.",
+      "dir_not_writable": "Home Assistant ne peut pas écrire dans le dossier de destination.",
+      "is_dir": "Ce chemin est un dossier : ajoutez un nom de fichier, par exemple entity_brief.yaml.",
+      "invalid_target": "Indiquez un service ou une entité notify, par exemple notify.mobile_app_mon_telephone."
+    },
+    "abort": {
+      "single_instance_allowed": "Entity Brief est déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Entity Brief",
+        "description": "Exporte la structure de Home Assistant (pièces, appareils, entités, valeurs possibles) dans un fichier YAML à fournir à une IA. Aucun état n'est exporté.",
+        "data": {
+          "output_path": "Fichier de sortie",
+          "include_config": "Inclure les entités de configuration",
+          "include_diagnostic": "Inclure les entités de diagnostic",
+          "excluded_integrations": "Intégrations à exclure",
+          "redact_emails": "Masquer les adresses e-mail",
+          "admin_notify_target": "Téléphone admin (facultatif)",
+          "include_packages": "Analyser les packages",
+          "area_buttons": "Un bouton d'export par pièce"
+        },
+        "data_description": {
+          "output_path": "Chemin relatif à /config ou chemin absolu (ex. /share/entity_brief.yaml). /config/www est interdit car public.",
+          "include_config": "Réglages techniques (calibration, mode LED, bouton « vérifier la mise à jour »…). Rarement utiles pour écrire une automatisation, et volumineux.",
+          "include_diagnostic": "Signal, LQI, tension, dernière vue… Les batteries sont toujours conservées, même si cette option est désactivée.",
+          "excluded_integrations": "Intégrations dont aucune entité ne sera exportée (ex. proxmoxve, sentinel, sentinel_report). Réduit fortement la taille du fichier sur une grosse installation.",
+          "redact_emails": "Remplace toute adresse e-mail présente dans un nom (titre de compte repris par une intégration de surveillance, notification…) par [email]. Les entity_id restent inchangés.",
+          "admin_notify_target": "Destinataire des alertes quand une action est nécessaire (par exemple une réparation Watchman), une fois par situation ; une notification persistante est toujours créée. Service notify.mobile_app_* ou entité notify de l'application Companion. Prérempli avec le téléphone déjà choisi dans une autre intégration SDR (Sentinel Report, Deferred Restart, Partition Map…), s'il y en a un.",
+          "include_packages": "Liste chaque fichier de package YAML (nom et première ligne de commentaire, jamais son contenu) avec les entités qu'il crée et celles qu'il cite et qui n'existent plus. L'IA repère ainsi elle-même les packages cassés.",
+          "area_buttons": "Crée un bouton d'export pour chaque pièce, rangé dans cette pièce : les tableaux de bord des pièces l'affichent sans carte à ajouter. Le bouton suit la pièce (création, renommage, suppression)."
+        }
+      }
+    },
+    "error": {
+      "forbidden_www": "Le dossier /config/www est accessible sans authentification : choisissez un autre emplacement.",
+      "dir_missing": "Le dossier de destination n'existe pas. Hors de /config, aucun dossier n'est créé automatiquement : /share n'existe que sur Home Assistant OS et les installations Supervised.",
+      "dir_not_writable": "Home Assistant ne peut pas écrire dans le dossier de destination.",
+      "is_dir": "Ce chemin est un dossier : ajoutez un nom de fichier, par exemple entity_brief.yaml.",
+      "invalid_target": "Indiquez un service ou une entité notify, par exemple notify.mobile_app_mon_telephone."
+    }
+  },
+  "entity": {
+    "button": {
+      "export": {
+        "name": "Exporter l'inventaire"
+      },
+      "export_area": {
+        "name": "Exporter l'inventaire {area}"
+      }
+    },
+    "sensor": {
+      "admin_phone": {
+        "name": "Téléphone admin"
+      }
+    }
+  },
+  "services": {
+    "export": {
+      "name": "Exporter l'inventaire",
+      "description": "Génère le fichier d'inventaire YAML (structure seule, aucun état) avec les filtres configurés. Avec une cible (pièces, étages, étiquettes, domaines), produit un inventaire plus petit et partiel dans un fichier séparé.",
+      "fields": {
+        "areas": {
+          "name": "Pièces",
+          "description": "N'exporter que ces pièces (inventaire ciblé, partiel)."
+        },
+        "floors": {
+          "name": "Étages",
+          "description": "N'exporter que les pièces de ces étages."
+        },
+        "labels": {
+          "name": "Étiquettes",
+          "description": "N'exporter que les entités ou appareils portant l'une de ces étiquettes."
+        },
+        "domains": {
+          "name": "Domaines",
+          "description": "N'exporter que ces domaines d'entités (ex. climate)."
+        },
+        "write": {
+          "name": "Écrire le fichier",
+          "description": "Désactivé : rien n'est écrit, l'inventaire est seulement renvoyé dans la réponse de l'action (à copier depuis les outils de développement)."
+        }
+      }
+    },
+    "validate": {
+      "name": "Valider un YAML",
+      "description": "Vérifie un YAML (automatisation, script, package) proposé par une IA : entités et actions inexistantes, valeurs de preset/option invalides, numeric_state sur une entité non numérique, syntaxe ancienne. Ne modifie rien.",
+      "fields": {
+        "yaml": {
+          "name": "YAML",
+          "description": "Le YAML à vérifier. S'il contient des templates Jinja (comme trigger.to_state), l'entourer d'un bloc Jinja « raw … endraw » (voir README), ou utiliser « Fichier »."
+        },
+        "path": {
+          "name": "Fichier",
+          "description": "Fichier .yaml à vérifier, relatif à /config (ex. ia/brouillon.yaml) ou dans /share. Les templates n'y sont jamais évalués."
+        }
+      }
+    }
+  },
+  "issues": {
+    "watchman_scans_export": {
+      "title": "Watchman analyse l'export d'Entity Brief",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Ajouter l'export aux fichiers ignorés de Watchman",
+            "description": "Le fichier d'export {path} est dans /config : Watchman le parcourt et signale comme « en erreur » les nombreuses entités qu'il cite et qui sont normalement inconnues ou indisponibles (boutons, scènes, synthèse vocale…). Cliquez sur Envoyer pour ajouter ce fichier aux fichiers ignorés de Watchman. Si vous changez plus tard le chemin de l'export, la correction sera proposée à nouveau et remplacera l'ancien chemin. Autre solution : choisir un chemin hors de /config (par exemple /share/entity_brief.yaml) dans les options d'Entity Brief."
+          }
+        },
+        "abort": {
+          "unsupported": "Le format de configuration de Watchman n'est pas reconnu : rien n'a été modifié. Ajoutez le chemin à la main dans les options de Watchman (fichiers ignorés).",
+          "entry_missing": "Entity Brief n'est plus configuré."
+        }
+      }
+    },
+    "hub_sdr_grouping": {
+      "title": "{title}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{title}",
+            "description": "{description}"
+          }
+        }
+      }
+    }
+  }
+}

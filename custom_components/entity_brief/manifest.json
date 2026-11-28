@@ -1,0 +1,26 @@
+{
+  "domain": "entity_brief",
+  "name": "Entity Brief",
+  "after_dependencies": [
+    "frontend",
+    "repairs"
+  ],
+  "categories": [
+    "computers_network.cloud_developer_tools"
+  ],
+  "codeowners": [
+    "@systemedomotiqueresilient"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/systemedomotiqueresilient/ha-entity-brief",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/systemedomotiqueresilient/ha-entity-brief/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.11.0"
+}
