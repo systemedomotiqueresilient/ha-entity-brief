@@ -21,7 +21,14 @@ Entity Brief exports the *structure* of your Home Assistant — floors, areas, d
 
 *Settings → Marketplace* → search for **Entity Brief** → Install.
 
-Until the integration is in the default catalog: *Marketplace → ⋮ → Custom repositories* → `https://github.com/systemedomotiqueresilient/ha-entity-brief`, type **Integration**.
+Until the integration is in the catalog: *Settings → Marketplace* → **Add from link** (top right) → `https://github.com/systemedomotiqueresilient/ha-entity-brief` → Add. The Marketplace asks you to connect a GitHub account to add a custom repository (no access to your private repositories, no write access). The “Open in HACS” button below also leads to the right Marketplace page.
+
+### From Entity Inventory (former name)
+
+1. Install Entity Brief as above, then restart if the Marketplace asks for it.
+2. *Settings → Devices & services → Add integration → Entity Brief*: the form takes over Entity Inventory's settings (folder, filters, admin phone). Only the file name changes: `entity_brief.yaml`.
+3. Check, submit, then remove Entity Inventory (*Devices & services → Entity Inventory → ⋮ → Delete*, then uninstall it from the Marketplace).
+4. Update what referred to the old name: automations calling `entity_inventory.export` (→ `entity_brief.export`), `button.entity_inventory_…` buttons on your dashboards, and the file path you give your AI.
 
 ### HACS (before 2026.11)
 

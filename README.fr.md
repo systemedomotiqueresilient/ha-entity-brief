@@ -21,7 +21,14 @@ Entity Brief exporte la *structure* de votre Home Assistant — étages, pièces
 
 *Paramètres → Marketplace* → rechercher **Entity Brief** → Installer.
 
-Tant que l'intégration n'est pas dans le catalogue par défaut : *Marketplace → ⋮ → Dépôts personnalisés* → `https://github.com/systemedomotiqueresilient/ha-entity-brief`, type **Intégration**.
+Tant que l'intégration n'est pas encore au catalogue : *Paramètres → Marketplace* → **Ajouter grâce à un lien** (en haut à droite) → `https://github.com/systemedomotiqueresilient/ha-entity-brief` → Ajouter. Le Marketplace demande de connecter un compte GitHub pour ajouter un dépôt personnalisé (sans accès à vos dépôts privés ni droit d'écriture). Le bouton « Ouvrir dans HACS » ci-dessous mène aussi à la bonne page du Marketplace.
+
+### Depuis Entity Inventory (ancien nom)
+
+1. Installez Entity Brief comme ci-dessus, puis redémarrez si le Marketplace le demande.
+2. *Paramètres → Appareils et services → Ajouter une intégration → Entity Brief* : le formulaire reprend les réglages d'Entity Inventory (dossier, filtres, téléphone admin). Seul le nom du fichier change : `entity_brief.yaml`.
+3. Vérifiez, validez, puis supprimez Entity Inventory (*Appareils et services → Entity Inventory → ⋮ → Supprimer*, puis la désinstaller depuis le Marketplace).
+4. Mettez à jour ce qui citait l'ancien nom : automatisations qui appellent `entity_inventory.export` (→ `entity_brief.export`), boutons `button.entity_inventory_…` dans vos tableaux de bord, et chemin du fichier donné à votre IA.
 
 ### HACS (avant 2026.11)
 
