@@ -1,0 +1,133 @@
+# Integration quality scale self-assessment (https://www.home-assistant.io/docs/quality_scale)
+# Entity Brief is a custom integration: this file is not graded by Home Assistant. It records,
+# rule by rule, what is done, what does not apply and why, and what is still to do.
+# Same format as core integrations; checked by tests/test_quality_scale.py.
+# Target: silver. Shared modules copied from ha-sdr (admin_phone.py, hub_sdr/) are tested there.
+rules:
+  # Bronze
+  action-setup:
+    status: done
+    comment: entity_brief.export and entity_brief.validate are registered in async_setup.
+  appropriate-polling:
+    status: exempt
+    comment: No polling. Exports run on a button press, an action call, or the nightly time trigger chosen by the user.
+  brands:
+    status: done
+    comment: Local brand images in custom_components/entity_brief/brand.
+  common-modules:
+    status: exempt
+    comment: No coordinator and no shared entity base class; three small entity classes share only a DeviceInfo helper.
+  config-flow: done
+  config-flow-test-coverage: done
+  dependency-transparency:
+    status: exempt
+    comment: No external dependency, requirements is empty.
+  docs-conditions:
+    status: exempt
+    comment: The integration provides no automation conditions.
+  docs-triggers:
+    status: exempt
+    comment: The integration provides no automation triggers.
+  docs-actions:
+    status: done
+    comment: README, "Buttons and action" and "Checking what the AI wrote".
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions:
+    status: done
+    comment: README, "Removal".
+  entity-event-setup:
+    status: done
+    comment: Area-registry listener registered with entry.async_on_unload; entity listeners in async_added_to_hass.
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure:
+    status: done
+    comment: No device or service to reach; the config flow checks that the export folder exists and is writable.
+  test-before-setup:
+    status: exempt
+    comment: No device or service to reach. An unwritable export folder is reported by a notification and does not block setup, so the buttons, the panel and the validate action stay usable.
+  unique-config-entry:
+    status: done
+    comment: single_config_entry in manifest.json.
+
+  # Silver
+  action-exceptions:
+    status: done
+    comment: ServiceValidationError for invalid input, HomeAssistantError when the file cannot be written.
+  config-entry-unloading: done
+  docs-configuration-parameters:
+    status: done
+    comment: README, "Configuration" table.
+  docs-installation-parameters:
+    status: done
+    comment: README, "Configuration" table (same form at setup and in the options).
+  entity-unavailable:
+    status: exempt
+    comment: Entities depend on no device or service; they cannot become unavailable.
+  integration-owner: done
+  log-when-unavailable:
+    status: exempt
+    comment: Nothing that can become unavailable.
+  parallel-updates: done
+  reauthentication-flow:
+    status: exempt
+    comment: No authentication; no account, token or password is involved.
+  test-coverage:
+    status: done
+    comment: Above 95 % for the integration's own code (pyproject.toml, fail_under); copied shared modules are tested in ha-sdr.
+
+  # Gold
+  devices:
+    status: done
+    comment: One service device groups the buttons and the admin phone sensor.
+  diagnostics: todo
+  discovery:
+    status: exempt
+    comment: Nothing to discover; the integration reads Home Assistant's own registries.
+  discovery-update-info:
+    status: exempt
+    comment: Nothing to discover, so no discovery information to update.
+  docs-data-update:
+    status: done
+    comment: README, "Buttons and action" (when the export is written).
+  docs-examples: done
+  docs-known-limitations: todo
+  docs-supported-devices:
+    status: exempt
+    comment: No device support; the integration reads Home Assistant's own registries.
+  docs-supported-functions: done
+  docs-troubleshooting: todo
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: No external devices. Per-area export buttons already follow area creation, renaming and removal.
+  entity-category: done
+  entity-device-class:
+    status: exempt
+    comment: No device class matches an export button or the admin phone target.
+  entity-disabled-by-default:
+    status: exempt
+    comment: The admin phone sensor is read by the other SDR integrations to suggest the same phone; it must stay enabled.
+  entity-translations: done
+  exception-translations: todo
+  icon-translations: done
+  reconfiguration-flow:
+    status: exempt
+    comment: Every setting can be changed in the options flow; there is no connection parameter to reconfigure.
+  repair-issues:
+    status: done
+    comment: Watchman notice and Hub SDR grouping are repair issues.
+  stale-devices:
+    status: exempt
+    comment: A single service device, removed with the config entry.
+
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: No external dependency.
+  inject-websession:
+    status: exempt
+    comment: No HTTP client; the integration makes no network request.
+  strict-typing: todo

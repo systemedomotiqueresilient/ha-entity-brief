@@ -24,6 +24,9 @@ AREA_UID = "{entry_id}_export_area_{area_id}"
 DATA_PLACED = "area_buttons_placed"  # pièces dont le bouton a déjà été rangé
 
 
+# Un export à la fois : deux appuis rapprochés n'écrivent pas le même fichier en parallèle
+PARALLEL_UPDATES = 1
+
 def _device(entry: ConfigEntry) -> DeviceInfo:
     return DeviceInfo(
         identifiers={(DOMAIN, entry.entry_id)},

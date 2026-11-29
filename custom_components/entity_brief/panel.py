@@ -291,6 +291,29 @@ async def async_join_hub(hass: HomeAssistant, entry: ConfigEntry) -> None:
             "status_command": f"{DOMAIN}/hub_status",
             "api": "entity_brief_api v1",
             "substack_url": SUBSTACK_URL,
+            # Page « Compléments » du Hub SDR (socle 0.2.0). L'application Companion
+            # (téléphone admin) est proposée par le hub lui-même, pas par chaque brique.
+            "complements": [
+                {
+                    "id": "package_keeper",
+                    "section": {
+                        "fr": "Appliquer les propositions de l'IA",
+                        "en": "Apply the AI's proposals",
+                    },
+                    "name": "Package Keeper",
+                    "description": {
+                        "fr": "Enregistre les packages YAML proposés par l'IA depuis un panneau, "
+                        "avec l'avis d'Entity Brief, un contrôle de configuration et un retour "
+                        "arrière automatique. Entity Brief reste en lecture seule.",
+                        "en": "Saves the YAML packages proposed by the AI from a panel, with "
+                        "Entity Brief's advice, a configuration check and automatic rollback. "
+                        "Entity Brief stays read-only.",
+                    },
+                    "required": False,
+                    "domain": "package_keeper",
+                    "repository": "systemedomotiqueresilient/ha-package-keeper",
+                },
+            ],
             "version": VERSION,
         },
     )

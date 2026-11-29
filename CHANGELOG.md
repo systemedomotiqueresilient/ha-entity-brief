@@ -2,6 +2,19 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/). Les versions antérieures à la 0.9.0 sont résumées d'après l'historique git.
 
+## [0.11.2] - 2026-11-29
+
+### Modifié
+- **Barème de qualité de Home Assistant** : auto-évaluation `quality_scale.yaml`, niveau argent visé et atteint. Chaque règle est marquée faite, non applicable (avec la raison) ou à faire. Vérificateur commun `tools/iqs_check.py` (ha-sdr quality_scale 1.0.0, copié tel quel, empreinte vérifiée) en test et en CI, plus des contrôles propres : sections du README citées, affirmations du manifest. Ajouts pour y arriver : `PARALLEL_UPDATES` sur les boutons et le capteur, section « Désinstallation » des README, couverture de tests ≥ 95 % exigée en CI pour le code propre à l'intégration (`.coveragerc`).
+- **Socle `hub_sdr` 0.3.0** (ha-sdr `b55304c`, empreintes vérifiées par un test) : page **Compléments** dans le hub, et application Companion (QR code, liens des stores) dans les Réglages du hub. Entity Brief y propose **Package Keeper** (bouton « Installer » s'il est absent, « Ouvrir » s'il est installé). Non requis. L'application Companion sera proposée par le hub lui-même.
+
+### Modifié (alignement sur les règles du Marketplace)
+- Plus de `strings.json` : traductions complètes dans `translations/en.json` et `fr.json`.
+- Version minimale de Home Assistant **2026.3.0** (`hacs.json`).
+- README : section Installation et badges masqués dans le Marketplace (marqueurs `ha-marketplace:exclude`) ; la migration depuis Entity Inventory devient une section à part, toujours visible.
+- Catégories du Marketplace : `ai_voice` (principale), puis `computers_network.cloud_developer_tools`.
+- Vérificateur commun `iqs_check` 1.1.0 (ha-sdr `4facc19`).
+
 ## [0.11.1] - 2026-11-29
 
 ### Modifié (revue du catalogue, hacs/default #15170)

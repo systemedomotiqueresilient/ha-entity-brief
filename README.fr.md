@@ -2,8 +2,10 @@
 
 🇬🇧 [English](README.md) · 🇫🇷 **Français**
 
+<!-- ha-marketplace:exclude-start -->
 [![Validate](https://github.com/systemedomotiqueresilient/ha-entity-brief/actions/workflows/validate.yml/badge.svg)](https://github.com/systemedomotiqueresilient/ha-entity-brief/actions/workflows/validate.yml)
 [![Release](https://img.shields.io/github/v/release/systemedomotiqueresilient/ha-entity-brief)](https://github.com/systemedomotiqueresilient/ha-entity-brief/releases)
+<!-- ha-marketplace:exclude-end -->
 
 > **Anciennement Entity Inventory.** L'intégration a changé de nom et de domaine en 0.11.0 (`entity_inventory` → `entity_brief`) : une autre intégration, sans rapport, utilise aussi le domaine `entity_inventory`, et Home Assistant ne peut pas installer deux intégrations de même domaine. Si vous aviez Entity Inventory : installez Entity Brief, ses réglages sont repris à l'installation, puis supprimez Entity Inventory. Les entity_id des boutons et le nom du fichier exporté changent (`entity_brief.yaml`).
 
@@ -15,6 +17,7 @@ Entity Brief exporte la *structure* de votre Home Assistant — étages, pièces
 - 🧹 **Aucune donnée de vie privée** : ni états, ni historique, ni coordonnées GPS, ni IP. Les attributs passent par une liste blanche.
 - 🧠 **Pensé pour les LLM** : hiérarchie pièce → appareil → entité, listes compactes, en-tête qui explique à l'IA comment lire le fichier.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Marketplace (Home Assistant 2026.11+)
@@ -22,13 +25,6 @@ Entity Brief exporte la *structure* de votre Home Assistant — étages, pièces
 *Paramètres → Marketplace* → rechercher **Entity Brief** → Installer.
 
 Tant que l'intégration n'est pas encore au catalogue : *Paramètres → Marketplace* → **Ajouter grâce à un lien** (en haut à droite) → `https://github.com/systemedomotiqueresilient/ha-entity-brief` → Ajouter. Le Marketplace demande de connecter un compte GitHub pour ajouter un dépôt personnalisé (sans accès à vos dépôts privés ni droit d'écriture). Le bouton « Ouvrir dans HACS » ci-dessous mène aussi à la bonne page du Marketplace.
-
-### Depuis Entity Inventory (ancien nom)
-
-1. Installez Entity Brief comme ci-dessus, puis redémarrez si le Marketplace le demande.
-2. *Paramètres → Appareils et services → Ajouter une intégration → Entity Brief* : le formulaire reprend les réglages d'Entity Inventory (dossier, filtres, téléphone admin). Seul le nom du fichier change : `entity_brief.yaml`.
-3. Vérifiez, validez, puis supprimez Entity Inventory (*Appareils et services → Entity Inventory → ⋮ → Supprimer*, puis la désinstaller depuis le Marketplace).
-4. Mettez à jour ce qui citait l'ancien nom : automatisations qui appellent `entity_inventory.export` (→ `entity_brief.export`), boutons `button.entity_inventory_…` dans vos tableaux de bord, et chemin du fichier donné à votre IA.
 
 ### HACS (avant 2026.11)
 
@@ -39,6 +35,14 @@ Ou *HACS → ⋮ → Dépôts personnalisés* → l'URL du dépôt, type **Inté
 ### Manuelle
 
 Copier `custom_components/entity_brief/` dans `/config/custom_components/` et redémarrer.
+<!-- ha-marketplace:exclude-end -->
+
+## Migration depuis Entity Inventory
+
+1. Installez Entity Brief comme indiqué dans *Installation*, puis redémarrez si le Marketplace le demande.
+2. *Paramètres → Appareils et services → Ajouter une intégration → Entity Brief* : le formulaire reprend les réglages d'Entity Inventory (dossier, filtres, téléphone admin). Seul le nom du fichier change : `entity_brief.yaml`.
+3. Vérifiez, validez, puis supprimez Entity Inventory (*Appareils et services → Entity Inventory → ⋮ → Supprimer*, puis la désinstaller depuis le Marketplace).
+4. Mettez à jour ce qui citait l'ancien nom : automatisations qui appellent `entity_inventory.export` (→ `entity_brief.export`), boutons `button.entity_inventory_…` dans vos tableaux de bord, et chemin du fichier donné à votre IA.
 
 ## Configuration
 
@@ -254,6 +258,12 @@ sensor:
 ## État de démarrage
 
 Un export lancé pendant le démarrage de Home Assistant (par exemple par une automatisation déclenchée au démarrage) peut être incomplet : entités YAML sans `unique_id` pas encore créées, quelques valeurs absentes. Il est marqué `meta.ha_state: starting`, et l'en-tête demande à l'IA de le signaler.
+
+## Désinstallation
+
+1. *Paramètres → Appareils et services → Entity Brief → ⋮ → Supprimer*. Les boutons, le capteur et le panneau disparaissent ; les réparations et notifications d'Entity Brief sont retirées.
+2. Désinstallez-la depuis le Marketplace (ou supprimez `custom_components/entity_brief`), puis redémarrez Home Assistant.
+3. Les fichiers d'export (`entity_brief*.yaml`, dans `/share` par défaut) vous appartiennent : supprimez-les si vous n'en avez plus besoin. Entity Brief n'a rien écrit d'autre.
 
 ## Développement
 

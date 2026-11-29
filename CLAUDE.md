@@ -22,9 +22,15 @@ Intégration Home Assistant (domaine `entity_brief`). Elle exporte la structure 
   - valeur rangée dans `entry.data["admin_notify_target"]` ;
   - envoi par `async_notify_admin`.
 
-## Socle `hub_sdr` (Hub SDR, 0.10.1)
+## Socle `hub_sdr` (Hub SDR, 0.3.0 depuis Entity Brief 0.11.2)
 - **Référence** : `ha-sdr/hub_sdr/` (spec : note 03 du carnet Evernote). Copié **tel quel** dans `custom_components/entity_brief/hub_sdr/`, jamais modifié ici ; le test `test_hub_copy_identical` vérifie les SHA-256 du `CHANGELOG_hub_sdr.md`.
 - La page est posée par le hub à `/entity-brief` (`async_join_hub` dans `panel.py`). En mode intégré (`hub.embedded`), pas de barre de titre ; le rechargement après mise à jour est géré par le hub. `config_panel` reste False (options flow).
+
+## Barème de qualité (`quality_scale.yaml`)
+- Auto-évaluation selon le barème de qualité de Home Assistant, **niveau argent** visé. Chaque règle : `done`, `exempt` avec une raison vérifiable, ou `todo`. Aucune règle bronze ou argent ne doit rester `todo` (test `tests/test_quality_scale.py`).
+- Toute évolution qui touche une règle met le fichier à jour dans le même commit. Une affirmation qu'on peut contester doit pouvoir être prouvée par le code ou un test.
+- Vérificateur commun `tools/iqs_check.py`, copié **tel quel** depuis ha-sdr (`quality_scale/`, empreinte contrôlée par `tests/test_quality_scale.py`) ; avant une publication : `python3 tools/iqs_check.py custom_components/<domaine> --core <copie de home-assistant/core>`.
+- Couverture ≥ 95 % du code propre (`.coveragerc`, hors modules copiés de ha-sdr), exigée en CI.
 
 ## Versions
 La version doit être identique dans `manifest.json`, `const.py` (`VERSION`), le fichier `VERSION` et `PANEL_VERSION` du panneau. Un test le vérifie. Il faut aussi tenir à jour `CHANGELOG.md` et `ROADMAP.md`.

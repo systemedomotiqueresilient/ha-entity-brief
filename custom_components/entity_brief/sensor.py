@@ -18,6 +18,8 @@ from .admin_phone import (
 )
 from .button import _device
 
+# Capteur mis à jour par l'intégration elle-même, sans appel extérieur
+PARALLEL_UPDATES = 0
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback

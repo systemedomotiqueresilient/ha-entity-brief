@@ -20,12 +20,14 @@ from custom_components.entity_brief import hub_sdr, panel
 from custom_components.entity_brief.const import CONF_OUTPUT_PATH, DOMAIN, VERSION
 from custom_components.entity_brief.repairs import async_create_fix_flow
 
-# hub_sdr 0.1.4 (ha-sdr 934839f), empreintes de CHANGELOG_hub_sdr.md
+# hub_sdr 0.3.0 (ha-sdr b55304c), empreintes de CHANGELOG_hub_sdr.md
 HUB_FILES = {
-    "hub_sdr/__init__.py": "9395d68db7cbcb7875b4566b84e874feadbe3706f11492077ec238472e4c15ee",
-    "hub_sdr/www/hub-sdr-panel.js": "daabbeba82259c104e96f748ac85c4a279ab35790a2c47161005489611fbdfd8",
-    "hub_sdr/www/grouping_fr.svg": "47788cb143b3434ccc15c3f7e42520d47d412c01f0b2dc2b4395cf2cf79b9c90",
-    "hub_sdr/www/grouping_en.svg": "e962d665bdbd39ca515a897b3ac74aa5a7225ce90db87662ff58dabb125a3f09",
+    "hub_sdr/__init__.py": "57e76ac18bb5913da01bdf6d8ea7c943a27443eea78069e5253e5a8873fbb99e",
+    "hub_sdr/www/hub-sdr-panel.js": "76e541bf05d2cb5162ae5d09c26d599e4449c522dea5737c7b166136fdf00d15",
+    "hub_sdr/www/companion.html": "34a03df7f14f3a1c7012d75d4c8a8857b5bda600e9a925ba615c0478b2f92c8f",
+    "hub_sdr/www/qrcode-generator.mjs": "ea91d7118a5395289170da848b7c6758b996163bfbccf312591ab65a4911b7c0",
+    "hub_sdr/www/grouping_fr.svg": "74a5ad2ea72f034fab66413fbbc14d3c2fa5b440c8b547b45f6f84e7e2e1b121",
+    "hub_sdr/www/grouping_en.svg": "7fbb14efa8b897d9a44223e24ed16af3aa63292776762a6c958fafb42ab2e4ac",
 }
 
 
@@ -134,6 +136,10 @@ async def test_brick_registered(hass: HomeAssistant, tmp_path: Path) -> None:
     assert brick["legacy_url"] == "entity-brief"
     assert brick["admin_only"] is True and brick["config_panel"] is False
     assert brick["module_url"].endswith(f"entity-brief-panel.js?v={VERSION}")
+    # Compléments (socle 0.2.x) : Package Keeper, jamais requis
+    assert [c["id"] for c in brick["complements"]] == ["package_keeper"]
+    assert brick["complements"][0]["repository"] == "systemedomotiqueresilient/ha-package-keeper"
+    assert not brick["complements"][0]["required"]
     panel_entry = hass.data[DATA_PANELS]["entity-brief"]
     assert panel_entry.sidebar_title == "Entity Brief" and panel_entry.require_admin
     assert await hass.config_entries.async_unload(entry.entry_id)
@@ -142,7 +148,7 @@ async def test_brick_registered(hass: HomeAssistant, tmp_path: Path) -> None:
 
 def test_hub_copy_identical() -> None:
     root = Path(__file__).parents[1] / "custom_components" / DOMAIN
-    assert hub_sdr.HUB_CORE_VERSION == "0.1.4"
+    assert hub_sdr.HUB_CORE_VERSION == "0.3.0"
     for name, digest in HUB_FILES.items():
         assert hashlib.sha256((root / name).read_bytes()).hexdigest() == digest, name
 

@@ -6,6 +6,7 @@
     "repairs"
   ],
   "categories": [
+    "ai_voice",
     "computers_network.cloud_developer_tools"
   ],
   "codeowners": [
@@ -22,5 +23,5 @@
   "issue_tracker": "https://github.com/systemedomotiqueresilient/ha-entity-brief/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.11.1"
+  "version": "0.11.2"
 }
