@@ -2,6 +2,15 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/). Les versions antérieures à la 0.9.0 sont résumées d'après l'historique git.
 
+## [0.11.1] - 2026-11-29
+
+### Modifié (revue du catalogue, hacs/default #15170)
+- **Watchman : plus aucune écriture dans sa configuration.** Entity Brief ne modifie plus l'entrée de Watchman (`ignored_files`), même après confirmation. La réparation devient une **information** (sans bouton de correction) qui donne le motif à ajouter soi-même dans les options de Watchman (`<dossier>/entity_brief*.yaml`), ou propose d'exporter dans `/share` (chemin par défaut sur HAOS). Entity Brief lit toujours la configuration de Watchman, seulement pour retirer la réparation dès que l'export est couvert. Notification persistante et message au téléphone admin reformulés en conséquence.
+- **Actions réservées aux administrateurs** : `entity_brief.export` et `entity_brief.validate` sont enregistrées avec `async_register_admin_service`. Un utilisateur non administrateur reçoit un refus (`Unauthorized`). Les appels sans utilisateur (automatisations, scripts, Package Keeper) restent autorisés.
+
+### Retiré
+- Le flow de correction Watchman (`WatchmanExceptionFlow`) et la mémoire du motif ajouté (`watchman_pattern`).
+
 ## [0.11.0] - 2026-11-28
 
 ### Changé : Entity Inventory devient Entity Brief

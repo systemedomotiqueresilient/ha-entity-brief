@@ -91,6 +91,8 @@ Les packages cassés (qui citent des entités disparues) sont signalés dès la 
 - un bouton **Exporter l'inventaire *Pièce*** dans chaque pièce, qui produit l'export ciblé de cette pièce (`entity_brief_salle_de_bain.yaml`). Il est rangé dans sa pièce : les tableaux de bord automatiques et celui des pièces l'affichent sans carte à ajouter. Les boutons suivent les pièces (création, renommage, suppression) ; un bouton déplacé à la main n'est jamais remis en place de force ;
 - ou l'action `entity_brief.export`, qui renvoie le chemin et les compteurs.
 
+Les actions `entity_brief.export` et `entity_brief.validate` sont réservées aux administrateurs. Les automatisations et les scripts peuvent toujours les appeler.
+
 Export automatique chaque nuit :
 
 ```yaml
@@ -134,9 +136,9 @@ Puis, dans la conversation avec l'IA : *« Voici l'inventaire de ma maison. Écr
 [Watchman](https://github.com/dummylabs/thewatchman) parcourt les fichiers `.yaml` de `/config` et signale toute entité citée qui est introuvable, indisponible ou inconnue. Un export placé dans `/config` y ajouterait des centaines de faux positifs (boutons, scènes, synthèse vocale… sont normalement `unknown`).
 
 - Par défaut sur HAOS, l'export va dans `/share` : Watchman ne le voit pas.
-- Si vous choisissez un chemin dans `/config` et que Watchman est installé, une **réparation** apparaît (*Paramètres → Système → Réparations*). Après confirmation, Entity Brief ajoute aux fichiers ignorés de Watchman un motif qui couvre l'export complet et les exports ciblés (`entity_brief*.yaml`). Une exception posée avant la 0.7.0 avec le chemin exact est remplacée par ce motif via la même réparation. Si vous changez le chemin plus tard, la réparation revient et remplace l'ancien chemin.
-- Pour ne pas la manquer parmi d'autres réparations, une **notification persistante** (avec un lien vers les réparations) est créée, et, si vous avez choisi un **téléphone admin** dans les options, il reçoit une notification. Une seule fois par situation : pas de relance à chaque export ou redémarrage.
-- Rien n'est jamais modifié dans Watchman sans cette confirmation. Si son format de configuration n'est pas reconnu, rien n'est touché et la réparation l'indique.
+- Si vous choisissez un chemin dans `/config` et que Watchman est installé, une **réparation d'information** apparaît (*Paramètres → Système → Réparations*). Elle donne le motif à ajouter vous-même aux fichiers ignorés, dans les options de Watchman : `entity_brief*.yaml` (dans le dossier de l'export), qui couvre l'export complet et les exports ciblés. Autre solution : choisir un chemin hors de `/config`, comme `/share/entity_brief.yaml`.
+- **Entity Brief ne modifie jamais la configuration de Watchman** : c'est celle d'une autre intégration, et son format lui appartient. Elle la lit seulement, pour retirer la réparation dès que l'export est couvert (au prochain export ou redémarrage).
+- Pour ne pas la manquer parmi d'autres réparations, une **notification persistante** est créée, et, si vous avez choisi un **téléphone admin** dans les options, il reçoit une notification. Une seule fois par situation : pas de relance à chaque export ou redémarrage.
 - Les brouillons à valider peuvent aussi aller dans `/share/ia/` (`path: /share/ia/brouillon.yaml`) pour la même raison.
 
 ## Vérifier ce que l'IA a écrit

@@ -91,6 +91,8 @@ Broken packages (citing entities that no longer exist) are reported as soon as t
 - an **Export inventory *Area*** button in each area, producing the targeted export of that area (`entity_brief_bathroom.yaml`). It is placed in its area: the automatic dashboards and the areas dashboard show it without any card to add. Buttons follow areas (creation, renaming, deletion); a button you move by hand is never moved back;
 - or the `entity_brief.export` action, which returns the path and the counters.
 
+The `entity_brief.export` and `entity_brief.validate` actions are reserved for administrators. Automations and scripts can still call them.
+
 Automatic export every night:
 
 ```yaml
@@ -134,9 +136,9 @@ Then, in the conversation with the AI: *"Here is my home inventory. Write a pack
 [Watchman](https://github.com/dummylabs/thewatchman) scans the `.yaml` files in `/config` and reports every cited entity that is missing, unavailable or unknown. An export stored in `/config` would add hundreds of false positives (buttons, scenes, text-to-speech… are normally `unknown`).
 
 - On HAOS the export goes to `/share` by default: Watchman does not see it.
-- If you choose a path inside `/config` and Watchman is installed, a **repair** appears (*Settings → System → Repairs*). Once confirmed, Entity Brief adds a pattern to Watchman's ignored files that covers the full export and targeted exports (`entity_brief*.yaml`). An exception set before 0.7.0 with the exact path is replaced by this pattern through the same repair. If you change the path later, the repair comes back and replaces the old one.
-- So you don't miss it among other repairs, a **persistent notification** (with a link to repairs) is created and, if you chose an **admin phone** in the options, it receives a notification. Only once per situation: no reminder at every export or restart.
-- Nothing is ever changed in Watchman without this confirmation. If its configuration format is not recognised, nothing is touched and the repair says so.
+- If you choose a path inside `/config` and Watchman is installed, an **information repair** appears (*Settings → System → Repairs*). It gives the pattern to add yourself to the ignored files in Watchman's options: `entity_brief*.yaml` (in the export folder), which covers the full export and targeted exports. Alternatively, choose a path outside `/config`, such as `/share/entity_brief.yaml`.
+- **Entity Brief never modifies Watchman's configuration**: it belongs to another integration, which owns its format. Entity Brief only reads it, to remove the repair as soon as the export is covered (at the next export or restart).
+- So you don't miss it among other repairs, a **persistent notification** is created and, if you chose an **admin phone** in the options, it receives a notification. Only once per situation: no reminder at every export or restart.
 - Drafts to validate can also go to `/share/ai/` (`path: /share/ai/draft.yaml`) for the same reason.
 
 ## Checking what the AI wrote

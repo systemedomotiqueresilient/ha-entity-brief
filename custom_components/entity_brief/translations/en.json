@@ -132,18 +132,7 @@
   "issues": {
     "watchman_scans_export": {
       "title": "Watchman scans the Entity Brief export",
-      "fix_flow": {
-        "step": {
-          "confirm": {
-            "title": "Add the export to Watchman's ignored files",
-            "description": "The export file {path} is inside /config: Watchman scans it and reports the many entities it lists that are normally unknown or unavailable (buttons, scenes, text-to-speech…) as errors. Click Submit to add this file to Watchman's ignored files. If you later change the export path, the fix will be offered again and will replace the old path. Alternatively, choose a path outside /config (e.g. /share/entity_brief.yaml) in the Entity Brief options."
-          }
-        },
-        "abort": {
-          "unsupported": "Watchman's configuration format was not recognised: nothing was changed. Add the path manually in Watchman's options (ignored files).",
-          "entry_missing": "Entity Brief is no longer configured."
-        }
-      }
+      "description": "The export file is inside /config: Watchman scans it and reports the many entities it lists that are normally unknown or unavailable (buttons, scenes, text-to-speech…) as errors.\n\nTwo options:\n- in **Watchman**'s options, add this pattern to the ignored files: `{path}` (it also covers targeted exports);\n- or, in Entity Brief's options, choose a path outside /config, such as `/share/entity_brief.yaml` (the default path on HAOS).\n\nEntity Brief never modifies Watchman's configuration. This repair goes away by itself as soon as the export is covered or moved."
     },
     "hub_sdr_grouping": {
       "title": "{title}",

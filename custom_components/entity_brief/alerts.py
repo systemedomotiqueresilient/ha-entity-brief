@@ -21,17 +21,20 @@ TEXTS: dict[str, dict[str, tuple[str, str, str]]] = {
         "fr": (
             "Entity Brief : action requise",
             "Watchman analyse le fichier d'export **{path}** et va signaler à tort des centaines "
-            "d'entités. [Ouvrir les réparations](/config/repairs) pour l'ajouter aux fichiers "
-            "ignorés de Watchman en un clic, ou choisir un chemin hors de /config.",
-            "Watchman analyse l'export {path}. Une réparation vous attend : "
-            "Paramètres → Système → Réparations.",
+            "d'entités. Ajoutez le motif **{path}** aux fichiers ignorés, dans les options de "
+            "Watchman, ou choisissez un chemin hors de /config (par exemple dans /share). "
+            "[Voir les réparations](/config/repairs).",
+            "Watchman analyse l'export {path}. Ajoutez ce motif aux fichiers ignorés de Watchman, "
+            "ou exportez dans /share.",
         ),
         "en": (
             "Entity Brief: action required",
             "Watchman scans the export file **{path}** and will wrongly report hundreds of "
-            "entities. [Open repairs](/config/repairs) to add it to Watchman's ignored files "
-            "in one click, or choose a path outside /config.",
-            "Watchman scans the export {path}. A repair is waiting: Settings → System → Repairs.",
+            "entities. Add the pattern **{path}** to the ignored files in Watchman's options, or "
+            "choose a path outside /config (for example in /share). "
+            "[See repairs](/config/repairs).",
+            "Watchman scans the export {path}. Add this pattern to Watchman's ignored files, or "
+            "export to /share.",
         ),
     },
     "export": {

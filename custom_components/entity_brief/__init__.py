@@ -20,6 +20,7 @@ from homeassistant.helpers import (
     issue_registry as ir,
     label_registry as lr,
 )
+from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
 import voluptuous as vol
@@ -75,7 +76,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             result = {**result, "scope": scope}
         return result if call.return_response else None
 
-    hass.services.async_register(
+    # Réservées aux administrateurs (0.11.1, revue du catalogue) : export écrit un fichier
+    # et renvoie tout l'inventaire ; validate lit des fichiers YAML de /config et /share.
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_EXPORT,
         _handle_export,
@@ -101,7 +105,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             text = call.data[ATTR_YAML]
         return async_validate_yaml(hass, text)
 
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_VALIDATE,
         _handle_validate,

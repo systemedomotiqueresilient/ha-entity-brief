@@ -170,9 +170,10 @@ def test_hub_status_texts() -> None:
     assert warn["state"] == "warning" and "1 broken" in warn["text"]
 
 
-async def test_repairs_keep_watchman_and_hub(hass: HomeAssistant) -> None:
-    flow = await async_create_fix_flow(hass, "watchman_x", {"entry_id": "e", "path": "/p"})
-    assert type(flow).__name__ == "WatchmanExceptionFlow"
+async def test_repairs_only_hub_flow(hass: HomeAssistant) -> None:
+    """0.11.1 : plus de flow Watchman (Entity Brief n'écrit jamais chez Watchman)."""
+    flow = await async_create_fix_flow(hass, "watchman_x", None)
+    assert type(flow).__name__ == "ConfirmRepairFlow"
 
 
 def test_panel_version_matches() -> None:
