@@ -106,7 +106,9 @@ async def test_fiches_without_secrets(hass: HomeAssistant, tmp_path: Path) -> No
     assert mine["entries"][0]["state"] == "loaded"
     assert {"id": "sensor.entity_brief_cachee", "by": "user"} in mine["entities"]["disabled"]
     assert mine["entities"]["active"] >= 1
-    assert mine["repairs"] == [{"id": "test_issue", "severity": "warning"}]
+    assert mine["repairs"] == [
+        {"id": "test_issue", "severity": "warning", "key": "watchman_scans_export"}
+    ]
 
     sun = fiches["sun"]
     assert sun["source"] == "core" and sun["version"] == HA_VERSION
@@ -251,3 +253,19 @@ async def test_destination_problem_is_reported(hass: HomeAssistant, tmp_path: Pa
         pytest.raises(HomeAssistantError),
     ):
         await async_write_integrations(hass, entry)
+
+
+async def test_platform_only_yaml_counts_as_yaml(hass: HomeAssistant, tmp_path: Path) -> None:
+    """Une intégration chargée seulement comme plateforme YAML (« sensor: - platform:
+    command_line ») est « yaml », pas « installed » ; sa réparation sans gravité ni
+    clé distincte reste réduite à son identifiant."""
+    await _setup(hass, tmp_path)
+    hass.config.components.add("command_line.sensor")
+    er.async_get(hass).async_get_or_create("sensor", "command_line", "cmd")
+    ir.async_create_issue(
+        hass, "command_line", "cle", is_fixable=False,
+        severity=ir.IssueSeverity.ERROR, translation_key="cle",
+    )
+    fiche = (await async_build_integrations(hass, {}))["integrations"]["command_line"]
+    assert fiche["setup"] == "yaml"
+    assert fiche["repairs"] == [{"id": "cle", "severity": "error"}]

@@ -2,6 +2,13 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/). Les versions antérieures à la 0.9.0 sont résumées d'après l'historique git.
 
+## [0.12.1] - 2026-12-05
+
+### Corrigé
+- **Fichier des intégrations**, d'après un premier fichier réel (128 intégrations) :
+  - une intégration chargée seulement comme plateforme YAML (`sensor: - platform: command_line`) était notée `setup: installed` ; elle est maintenant `yaml` ;
+  - chaque réparation porte aussi sa clé `key` quand l'identifiant seul ne dit rien (ex. empreinte du Supervisor), et la gravité n'est plus écrite quand elle est absente.
+
 ## [0.12.0] - 2026-12-05
 
 ### Ajouté

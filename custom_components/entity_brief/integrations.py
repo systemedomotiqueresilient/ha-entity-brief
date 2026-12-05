@@ -78,7 +78,8 @@ HEADER = """\
 #    manifest. Pour savoir comment elle fonctionne, lis CE code, à CETTE version : ne te fie
 #    pas à une recherche par nom, deux intégrations peuvent porter des noms proches.
 #  - setup: ui = configurée par l'interface (voir "entries") ; yaml = chargée par
-#    configuration.yaml ou un package ; installed = présente mais pas configurée.
+#    configuration.yaml ou un package (y compris comme plateforme : "sensor: - platform:") ;
+#    installed = présente mais pas chargée (non configurée, ou configuration en échec).
 #  - entries[].state : loaded = fonctionne ; setup_retry, setup_error, not_loaded… = en panne
 #    ou arrêtée (à signaler). disabled_by = entrée désactivée.
 #  - actions = actions qu'elle propose ("action: <domaine>.<action>"), champs obligatoires
@@ -87,7 +88,8 @@ HEADER = """\
 #    entities.disabled = entités DÉSACTIVÉES, absentes de l'inventaire : by: user ou
 #    integration = l'occupant peut l'activer (Paramètres → Entités) si ta solution en a
 #    besoin ; propose-le plutôt que de chercher un contournement.
-#  - repairs = réparations ouvertes pour cette intégration (Paramètres → Système → Réparations).
+#  - repairs = réparations ouvertes pour cette intégration (Paramètres → Système → Réparations) ;
+#    "key" = type de la réparation quand l'identifiant seul ne le dit pas.
 #  - meta.scope présent = fichier PARTIEL, limité aux intégrations demandées.
 #  - meta.excluded = nombre d'intégrations écartées par l'occupant (filtres d'Entity Brief).
 
@@ -129,7 +131,9 @@ async def async_known_domains(
     domains = {entry.domain for entry in hass.config_entries.async_entries()}
     domains |= {entry.platform for entry in er.async_get(hass).entities.values()}
     domains |= set(await async_get_custom_components(hass))
-    domains |= {c for c in hass.config.components if "." not in c}
+    # all_components : aussi les intégrations chargées seulement comme plateforme
+    # YAML (ex. « sensor: - platform: command_line »).
+    domains |= set(hass.config.all_components)
     return sorted(domains - excluded)
 
 
@@ -138,6 +142,17 @@ async def _integration(hass: HomeAssistant, domain: str) -> Integration | None:
         return await async_get_integration(hass, domain)
     except IntegrationNotFound:
         return None
+
+
+def _issue(issue: ir.IssueEntry) -> dict[str, Any]:
+    """Résumé d'une réparation : identifiant, gravité, et sa clé de traduction
+    quand l'identifiant seul ne dit rien (ex. empreinte du Supervisor)."""
+    out: dict[str, Any] = {"id": issue.issue_id}
+    if (severity := getattr(issue.severity, "value", None)) is not None:
+        out["severity"] = severity
+    if issue.translation_key and issue.translation_key != issue.issue_id:
+        out["key"] = issue.translation_key
+    return out
 
 
 async def async_build_integrations(
@@ -172,7 +187,7 @@ async def async_build_integrations(
     for issue in ir.async_get(hass).issues.values():
         if issue.active and issue.dismissed_version is None:
             issues.setdefault(issue.issue_domain or issue.domain, []).append(
-                {"id": issue.issue_id, "severity": getattr(issue.severity, "value", None)}
+                _issue(issue)
             )
     try:
         descriptions = await async_get_all_descriptions(hass)
@@ -185,7 +200,7 @@ async def async_build_integrations(
         integration = await _integration(hass, domain)
         entries = entries_by_domain.get(domain, [])
         entities = entities_by_domain.get(domain, [])
-        loaded = domain in hass.config.components
+        loaded = domain in hass.config.all_components
         if integration is None:
             fiches[domain] = {"source": "missing", "note": "manifest introuvable (supprimée ?)"}
             continue

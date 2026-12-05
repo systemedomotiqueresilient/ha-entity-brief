@@ -1,7 +1,7 @@
 # Feuille de route
 
 ## Fait
-- **0.12.0** : fichier des intégrations (`entity_brief_integrations.yaml`), complet et ciblé, dans le panneau et par l'action.
+- **0.12.0** : fichier des intégrations (`entity_brief_integrations.yaml`), complet et ciblé, dans le panneau et par l'action. 0.12.1 : plateformes YAML et clé des réparations.
 - **Catalogue du Marketplace** : Entity Brief y est inscrite depuis le 2026-11-29 (hacs/default #15170).
 - **0.11.0** : Entity Inventory devient Entity Brief (domaine `entity_brief`), reprise des réglages de l'ancienne intégration.
 - **0.10.1** : brique du Hub SDR (socle hub_sdr 0.1.4), textes du panneau élargis (scripts, scènes, blueprints, packages).
