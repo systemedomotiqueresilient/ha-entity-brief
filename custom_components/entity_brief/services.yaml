@@ -19,6 +19,11 @@ export:
           multiple: true
           custom_value: true
           options: [climate, light, switch, sensor, binary_sensor, cover, automation, script]
+    integrations:
+      example: zha
+      selector:
+        text:
+          multiple: true
     write:
       default: true
       selector:

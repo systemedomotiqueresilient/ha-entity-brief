@@ -36,9 +36,15 @@ from .const import (
     SERVICE_EXPORT,
     SERVICE_VALIDATE,
 )
-from .exporter import resolve_output_path
+from .exporter import export_options, resolve_output_path
+from .integrations import async_known_domains
 from .panel import async_join_hub, async_register_api
-from .runner import ALERT_EXPORT, async_check_destination, async_run_export
+from .runner import (
+    ALERT_EXPORT,
+    async_check_destination,
+    async_run_export,
+    async_write_integrations,
+)
 from .validator import async_validate_yaml, read_draft, resolve_draft_path
 from .watchman import async_check as async_check_watchman, issue_id as watchman_issue_id
 
@@ -66,11 +72,29 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         }
         _check_scope(hass, scope)
         write = call.data.get("write", True)
+        wanted = call.data.get("integrations")
         if not write and not call.return_response:
             raise ServiceValidationError(
                 "write: false ne renvoie l'inventaire que dans la réponse de l'action : "
                 "activez la réponse (outils de développement) ou retirez write: false"
             )
+        if wanted:
+            # Fichier des intégrations ciblé (0.12.0) : seul, sans inventaire
+            if scope:
+                raise ServiceValidationError(
+                    "integrations ne se combine pas avec areas, floors, labels ou domains : "
+                    "lancez deux exports"
+                )
+            known = await async_known_domains(hass, export_options(entries[0]))
+            unknown = sorted(set(wanted) - set(known))
+            if unknown:
+                raise ServiceValidationError(
+                    f"intégration(s) inconnue(s) ou écartée(s) par les filtres : "
+                    f"{', '.join(unknown)}"
+                )
+            result = await async_write_integrations(hass, entries[0], wanted, write)
+            result = {**result, "scope": {"integrations": sorted(set(wanted))}}
+            return result if call.return_response else None
         result = await async_run_export(hass, entries[0], scope or None, write)
         if scope:
             result = {**result, "scope": scope}
@@ -89,6 +113,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                 vol.Optional("floors"): vol.All(cv.ensure_list, [cv.string]),
                 vol.Optional("labels"): vol.All(cv.ensure_list, [cv.string]),
                 vol.Optional("domains"): vol.All(cv.ensure_list, [cv.string]),
+                vol.Optional("integrations"): vol.All(cv.ensure_list, [cv.string]),
                 vol.Optional("write", default=True): cv.boolean,
             }
         ),

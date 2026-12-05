@@ -115,6 +115,10 @@ HEADER = """\
 #    qu'après sa confirmation explicite, jamais sur « all » ni sans cible, et avec sauvegarde
 #    préalable (backup: true). Signale aussi les automatisations existantes sur ce sujet.
 #  - Le YAML produit peut être vérifié dans Home Assistant avec l'action entity_brief.validate.
+#  - Un fichier compagnon, "<nom de ce fichier>_integrations.yaml", décrit chaque intégration
+#    installée : version, adresse exacte de son code, actions et leurs champs, entités
+#    désactivées, réparations. Ne le demande à l'occupant QUE si la question porte sur une
+#    intégration (son fonctionnement, une action, une entité désactivée, une panne).
 
 """
 

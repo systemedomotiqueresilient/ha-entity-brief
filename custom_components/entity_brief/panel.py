@@ -39,8 +39,9 @@ import voluptuous as vol
 
 from . import hub_sdr
 from .const import DATA_LAST_RESULT, DOMAIN, VERSION
-from .exporter import resolve_output_path
-from .runner import async_run_export
+from .exporter import export_options, resolve_output_path
+from .integrations import async_known_domains
+from .runner import async_run_export, async_write_integrations
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -116,6 +117,20 @@ def _choices(hass: HomeAssistant) -> dict[str, list[dict[str, str]]]:
     }
 
 
+async def _integration_choices(hass: HomeAssistant, entry: ConfigEntry) -> list[dict[str, str]]:
+    """Intégrations décrites dans le fichier des intégrations (0.12.0), pour l'export ciblé."""
+    from homeassistant.loader import async_get_integrations
+
+    domains = await async_known_domains(hass, export_options(entry))
+    found = await async_get_integrations(hass, domains)
+    items = []
+    for domain in domains:
+        integration = found.get(domain)
+        name = integration.name if hasattr(integration, "name") else domain
+        items.append({"id": domain, "name": f"{name} ({domain})"})
+    return sorted(items, key=lambda item: item["name"].lower())
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/overview"})
 @websocket_api.async_response
@@ -136,7 +151,10 @@ async def ws_overview(
             "version": VERSION,
             "output_path": str(main),
             "files": files,
-            "choices": _choices(hass),
+            "choices": {
+                **_choices(hass),
+                "integrations": await _integration_choices(hass, entry),
+            },
             "package_keeper": "package_keeper" in hass.config.components,
         },
     )
@@ -164,6 +182,39 @@ async def ws_generate(
     try:
         _check_scope(hass, scope)
         result = await async_run_export(hass, entry, scope or None)
+    except HomeAssistantError as err:
+        connection.send_error(msg["id"], "export_failed", str(err))
+        return
+    name = Path(result["path"]).name
+    connection.send_result(
+        msg["id"], {**result, "name": name, "url": _signed(hass, connection, name)}
+    )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/generate_integrations",
+        vol.Optional("integrations"): [str],
+    }
+)
+@websocket_api.async_response
+async def ws_generate_integrations(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Fichier des intégrations (0.12.0) : toutes, ou seulement celles choisies."""
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "Entity Brief n'est pas chargé")
+        return
+    wanted = sorted(set(msg.get("integrations") or ()))
+    known = await async_known_domains(hass, export_options(entry))
+    unknown = sorted(set(wanted) - set(known))
+    if unknown:
+        connection.send_error(msg["id"], "unknown_integration", ", ".join(unknown))
+        return
+    try:
+        result = await async_write_integrations(hass, entry, wanted or None)
     except HomeAssistantError as err:
         connection.send_error(msg["id"], "export_failed", str(err))
         return
@@ -208,6 +259,7 @@ def async_register_api(hass: HomeAssistant) -> None:
     """Commandes WebSocket et vue de téléchargement (une seule fois)."""
     websocket_api.async_register_command(hass, ws_overview)
     websocket_api.async_register_command(hass, ws_generate)
+    websocket_api.async_register_command(hass, ws_generate_integrations)
     websocket_api.async_register_command(hass, ws_hub_status)
     hass.http.register_view(DownloadView())
 

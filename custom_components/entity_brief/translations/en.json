@@ -108,6 +108,10 @@
           "name": "Domains",
           "description": "Export only these entity domains (e.g. climate)."
         },
+        "integrations": {
+          "name": "Integrations",
+          "description": "Only produce the integrations file, limited to these (domains, e.g. zha). Without this field, a full export also writes the file of all integrations."
+        },
         "write": {
           "name": "Write the file",
           "description": "Off: nothing is written, the inventory is only returned in the action response (to copy from developer tools)."

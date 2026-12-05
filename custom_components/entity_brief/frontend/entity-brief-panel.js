@@ -4,7 +4,7 @@
 // inséré avec textContent, jamais en HTML.
 
 // Doit être identique à VERSION (const.py) : un test le vérifie
-const PANEL_VERSION = "0.11.2";
+const PANEL_VERSION = "0.12.0";
 // Au-delà, certaines IA refusent un collage : mieux vaut joindre le fichier
 const COPY_WARN_BYTES = 150 * 1024;
 
@@ -35,6 +35,11 @@ const TEXTS = {
     how: "1. Générez l'inventaire. 2. Téléchargez-le et joignez le fichier à votre conversation avec l'IA (ou copiez-le et collez-le). 3. Demandez ce que vous voulez : automatisation, script, scène, blueprint ou package. Pour une question sur une seule pièce, un inventaire ciblé suffit et coûte moins cher à l'IA.",
     folder: "Dossier : {dir}",
     error: "Erreur : {msg}",
+    intTitle: "Fichier des intégrations",
+    intHint: "Une fiche par intégration installée : version, adresse de son code, actions et leurs champs, entités désactivées, réparations. Il est réécrit avec chaque inventaire complet. Donnez-le à l'IA seulement pour une question sur une intégration. Rien de choisi : toutes les intégrations.",
+    integrations: "Intégrations",
+    intGenerate: "Générer le fichier des intégrations",
+    intDone: "Fichier des intégrations écrit : {path} ({size}), {count} intégration(s).",
   },
   en: {
     title: "Entity Brief",
@@ -58,6 +63,11 @@ const TEXTS = {
     copied: "Copied to the clipboard ({size}). Paste it into your conversation with the AI.",
     copyBig: "This file is {size}. Some AIs refuse such a long paste: if so, download it instead and attach it to the conversation. Copy anyway?",
     copyFailed: "Copy is not possible in this browser. Use Download.",
+    intTitle: "Integrations file",
+    intHint: "One card per installed integration: version, address of its code, actions and their fields, disabled entities, repairs. It is rewritten with every full inventory. Give it to the AI only for a question about an integration. Nothing selected: all integrations.",
+    integrations: "Integrations",
+    intGenerate: "Generate the integrations file",
+    intDone: "Integrations file written: {path} ({size}), {count} integration(s).",
     howTitle: "How to use it",
     how: "1. Generate the inventory. 2. Download it and attach the file to your conversation with the AI (or copy and paste it). 3. Ask for what you want: automation, script, scene, blueprint or package. For a question about a single area, a targeted inventory is enough and costs the AI less.",
     folder: "Folder: {dir}",
@@ -96,7 +106,7 @@ class EntityBriefPanel extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this._state = { overview: null, selection: { floors: [], areas: [], labels: [], domains: [] }, result: null, message: null, busy: false };
+    this._state = { overview: null, selection: { floors: [], areas: [], labels: [], domains: [], integrations: [] }, result: null, message: null, busy: false };
   }
 
   set hass(hass) {
@@ -177,8 +187,28 @@ class EntityBriefPanel extends HTMLElement {
     this._render();
     try {
       const scope = {};
-      for (const [key, values] of Object.entries(s.selection)) if (values.length) scope[key] = values;
+      for (const [key, values] of Object.entries(s.selection)) if (key !== "integrations" && values.length) scope[key] = values;
       s.result = await this._ws("generate", scope);
+      s.message = null;
+      s.overview = await this._ws("overview");
+    } catch (err) {
+      s.result = null;
+      s.message = { kind: "err", text: this._fmt(this.t.error, { msg: err.message }) };
+    } finally {
+      s.busy = false;
+      this._render();
+    }
+  }
+
+  // Fichier des intégrations (0.12.0) : toutes, ou seulement celles choisies
+  async _generateIntegrations() {
+    const s = this._state;
+    s.busy = true;
+    s.message = { kind: "ok", text: this.t.working };
+    this._render();
+    try {
+      const data = s.selection.integrations.length ? { integrations: s.selection.integrations } : {};
+      s.result = { ...(await this._ws("generate_integrations", data)), kind: "integrations" };
       s.message = null;
       s.overview = await this._ws("overview");
     } catch (err) {
@@ -277,7 +307,9 @@ class EntityBriefPanel extends HTMLElement {
     if (s.message) box.append(this._el("div", { class: `msg ${s.message.kind}`, text: s.message.text }));
     const r = s.result;
     if (!r) return box;
-    box.append(this._el("div", { class: "msg ok", text: this._fmt(t.done, { path: r.path, size: this._size(r.size_bytes), devices: r.devices ?? 0, entities: r.entities ?? 0 }) }));
+    box.append(this._el("div", { class: "msg ok", text: r.kind === "integrations"
+      ? this._fmt(t.intDone, { path: r.path, size: this._size(r.size_bytes), count: r.integrations ?? 0 })
+      : this._fmt(t.done, { path: r.path, size: this._size(r.size_bytes), devices: r.devices ?? 0, entities: r.entities ?? 0 }) }));
     const broken = Object.entries(r.broken_packages || {});
     if (broken.length) {
       const warn = this._el("div", { class: "msg warn", text: t.broken });
@@ -318,9 +350,18 @@ class EntityBriefPanel extends HTMLElement {
     main.append(this._el("div", { class: "bar" },
       this._el("button", { text: t.generate, disabled: s.busy || !o, onclick: () => this._generate() }),
       this._el("button", { class: "flat", text: t.clear, disabled: s.busy, onclick: () => {
-        s.selection = { floors: [], areas: [], labels: [], domains: [] };
+        s.selection = { floors: [], areas: [], labels: [], domains: [], integrations: [] };
         this._render();
       } })));
+    if (o?.choices?.integrations) {
+      main.append(this._el("h2", { text: t.intTitle }),
+        this._el("p", { class: "muted", text: t.intHint }));
+      if (o.choices.integrations.length) {
+        main.append(this._el("div", { class: "grid" }, this._select("integrations", t.integrations, o.choices.integrations)));
+      }
+      main.append(this._el("div", { class: "bar" },
+        this._el("button", { text: t.intGenerate, disabled: s.busy, onclick: () => this._generateIntegrations() })));
+    }
     main.append(this._renderResult());
     wrap.append(main);
 

@@ -2,6 +2,17 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/). Les versions antérieures à la 0.9.0 sont résumées d'après l'historique git.
 
+## [0.12.0] - 2026-12-05
+
+### Ajouté
+- **Fichier des intégrations** `entity_brief_integrations.yaml` (décisions de Mathieu du 2026-11-25) : une fiche d'identité par intégration installée, pour que l'IA sache exactement laquelle est installée et lise son code à la bonne adresse.
+  - Identité tirée du manifest uniquement (nom, version, native ou personnalisée, type, classe IoT, documentation, suivi des bugs, auteurs) ; adresse du code : dossier de `home-assistant/core` à la version installée de HA, ou dépôt GitHub déduit du manifest.
+  - Mise en place (interface, YAML, installée sans configuration), entrées (titres masqués comme dans l'inventaire, état), actions et leurs champs (obligatoires à part), réparations ouvertes, nombre d'entités actives et liste complète des entités désactivées avec la raison.
+  - Jamais les options ni les données des entrées de configuration, ni aucun état. Les intégrations écartées dans les options sont laissées de côté.
+  - Index en tête (ligne de chaque fiche) et renvoi à l'index à la fin de chaque fiche, pour une lecture partielle.
+  - Réécrit avec chaque inventaire complet. Export ciblé : champ `integrations` de l'action `entity_brief.export` (ne se combine pas avec une cible de pièces, étages, étiquettes ou domaines), et, dans le panneau, choix des intégrations et bouton *Générer le fichier des intégrations* (commande WebSocket `entity_brief/generate_integrations`, réservée aux administrateurs). Téléchargement et copie comme l'inventaire.
+  - Consigne dans l'en-tête de l'inventaire : ne demander ce fichier que pour une question sur une intégration.
+
 ## [0.11.2] - 2026-11-29
 
 ### Modifié

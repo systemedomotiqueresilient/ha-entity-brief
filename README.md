@@ -135,6 +135,26 @@ Beginners give the full export; more advanced users choose what they share.
 
 Then, in the conversation with the AI: *"Here is my home inventory. Write a package that sets every radiator upstairs to eco when the alarm is armed."*
 
+## Integrations file (0.12.0)
+
+Next to the inventory, Entity Brief writes **`entity_brief_integrations.yaml`**: one identity card per installed integration, so that an AI knows **exactly which integration** you have and where to read **its** code, instead of guessing from a web search that may confuse two integrations with similar names. It is also handy when you develop your own integrations (is this integration installed? configured? which actions does it offer?).
+
+Each card contains, and nothing else:
+- **identity, from the manifest only**: name, version, built-in (`core`) or custom, type, IoT class, documentation, issue tracker, code owners;
+- **where its code is**: for a built-in integration, its folder in `home-assistant/core` at your Home Assistant version; for a custom one, the GitHub repository found in its manifest;
+- **how it is set up**: through the UI (entries, with titles masked like in the inventory, and their state), in YAML, or installed but not configured;
+- the **actions** it offers, with their fields (required ones listed apart);
+- its open **repairs**;
+- the **number of active entities** (they are already in the inventory) and the full list of **disabled entities** with the reason (`user`, `integration`…), so that the AI can suggest enabling one rather than a workaround.
+
+**Never**: the options or data of config entries (tokens, passwords, addresses), nor any state. Integrations excluded in the options are left out too.
+
+An **index** at the top gives the line where each card starts, and each card ends with the line of the index: an AI that reads files itself can jump straight to one card.
+
+- **When**: rewritten with every **full** inventory (button, nightly export, action without a target). A targeted inventory does not touch it.
+- **Targeted**: in the panel, pick one or more integrations then *Generate the integrations file*; or the action with `integrations: [zha]` (`entity_brief_integrations_zha.yaml`, nothing else is written). `integrations` cannot be combined with `areas`, `floors`, `labels` or `domains`.
+- The inventory's header tells the AI to ask you for this file **only** when the question is about an integration.
+
 ## Living with Watchman
 
 [Watchman](https://github.com/dummylabs/thewatchman) scans the `.yaml` files in `/config` and reports every cited entity that is missing, unavailable or unknown. An export stored in `/config` would add hundreds of false positives (buttons, scenes, text-to-speech… are normally `unknown`).

@@ -135,6 +135,26 @@ Le débutant donne l'export complet ; l'utilisateur plus avancé choisit ce qu'i
 
 Puis, dans la conversation avec l'IA : *« Voici l'inventaire de ma maison. Écris un package qui passe tous les radiateurs de l'étage en eco quand l'alarme est armée. »*
 
+## Fichier des intégrations (0.12.0)
+
+À côté de l'inventaire, Entity Brief écrit **`entity_brief_integrations.yaml`** : une fiche d'identité par intégration installée, pour que l'IA sache **exactement quelle intégration** vous avez et où lire **son** code, au lieu de deviner par une recherche web qui peut confondre deux intégrations aux noms proches. Il sert aussi quand vous développez vos propres intégrations (telle intégration est-elle installée ? configurée ? quelles actions propose-t-elle ?).
+
+Chaque fiche contient, et rien d'autre :
+- **l'identité, tirée du manifest uniquement** : nom, version, native (`core`) ou personnalisée, type, classe IoT, documentation, suivi des bugs, auteurs ;
+- **l'adresse de son code** : pour une intégration native, son dossier dans `home-assistant/core` à votre version de Home Assistant ; pour une personnalisée, le dépôt GitHub indiqué par son manifest ;
+- **sa mise en place** : par l'interface (entrées, titres masqués comme dans l'inventaire, et leur état), en YAML, ou installée sans être configurée ;
+- les **actions** qu'elle propose, avec leurs champs (les obligatoires à part) ;
+- ses **réparations** ouvertes ;
+- le **nombre d'entités actives** (elles sont déjà dans l'inventaire) et la liste complète des **entités désactivées** avec la raison (`user`, `integration`…), pour que l'IA propose d'en activer une plutôt qu'un contournement.
+
+**Jamais** : les options ni les données des entrées de configuration (jetons, mots de passe, adresses), ni aucun état. Les intégrations écartées dans les options sont aussi laissées de côté.
+
+Un **index** en tête donne la ligne où commence chaque fiche, et chaque fiche se termine par la ligne de l'index : une IA qui lit les fichiers elle-même va directement à la bonne fiche.
+
+- **Quand** : réécrit avec chaque inventaire **complet** (bouton, export nocturne, action sans cible). Un inventaire ciblé n'y touche pas.
+- **Ciblé** : dans le panneau, choisissez une ou plusieurs intégrations puis *Générer le fichier des intégrations* ; ou l'action avec `integrations: [zha]` (`entity_brief_integrations_zha.yaml`, rien d'autre n'est écrit). `integrations` ne se combine pas avec `areas`, `floors`, `labels` ni `domains`.
+- L'en-tête de l'inventaire dit à l'IA de ne vous demander ce fichier **que** si la question porte sur une intégration.
+
 ## Cohabitation avec Watchman
 
 [Watchman](https://github.com/dummylabs/thewatchman) parcourt les fichiers `.yaml` de `/config` et signale toute entité citée qui est introuvable, indisponible ou inconnue. Un export placé dans `/config` y ajouterait des centaines de faux positifs (boutons, scènes, synthèse vocale… sont normalement `unknown`).

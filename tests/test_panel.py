@@ -77,7 +77,11 @@ async def test_generate_download_and_list(
 
     await ws.send_json_auto_id({"type": f"{DOMAIN}/overview"})
     files = (await ws.receive_json())["result"]["files"]
-    assert [f["name"] for f in files] == ["entity_brief.yaml", f"entity_brief_{salon}.yaml"]
+    assert [f["name"] for f in files] == [
+        "entity_brief.yaml",
+        "entity_brief_integrations.yaml",
+        f"entity_brief_{salon}.yaml",
+    ]
 
     client = await hass_client()
     response = await client.get(result["url"])

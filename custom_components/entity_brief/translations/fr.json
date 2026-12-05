@@ -108,6 +108,10 @@
           "name": "Domaines",
           "description": "N'exporter que ces domaines d'entités (ex. climate)."
         },
+        "integrations": {
+          "name": "Intégrations",
+          "description": "Produire seulement le fichier des intégrations, limité à celles-ci (domaines, ex. zha). Sans ce champ, un export complet écrit aussi le fichier de toutes les intégrations."
+        },
         "write": {
           "name": "Écrire le fichier",
           "description": "Désactivé : rien n'est écrit, l'inventaire est seulement renvoyé dans la réponse de l'action (à copier depuis les outils de développement)."

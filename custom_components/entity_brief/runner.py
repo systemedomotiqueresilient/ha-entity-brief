@@ -17,6 +17,7 @@ from .exporter import (
     resolve_output_path,
     scoped_path,
 )
+from .integrations import async_build_integrations, dump_integrations, integrations_path
 from .watchman import async_check as async_check_watchman
 
 ALERT_EXPORT = "export"
@@ -48,6 +49,19 @@ async def async_run_export(
         cause = err.__cause__ or err
         async_raise(hass, entry, ALERT_EXPORT, str(path), error=str(cause))
         raise
+    if not scope:
+        # Inventaire complet : le fichier des intégrations est réécrit avec lui (0.12.0)
+        try:
+            extra = await async_write_integrations(hass, entry)
+        except HomeAssistantError as err:
+            cause = err.__cause__ or err
+            async_raise(hass, entry, ALERT_EXPORT, str(path), error=str(cause))
+            raise
+        result = {
+            **result,
+            "integrations_path": extra["path"],
+            "integrations": extra["integrations"],
+        }
     async_clear(hass, entry, ALERT_EXPORT)
     hass.data[DATA_LAST_RESULT] = result
     async_check_watchman(hass, entry, main_path)  # le motif couvre aussi les exports ciblés
@@ -66,3 +80,39 @@ async def async_check_destination(hass: HomeAssistant, entry: ConfigEntry) -> No
 @callback
 def async_forget_export_alert(hass: HomeAssistant, entry: ConfigEntry) -> None:
     async_clear(hass, entry, ALERT_EXPORT)
+
+
+async def async_write_integrations(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    domains: list[str] | None = None,
+    write: bool = True,
+) -> dict[str, Any]:
+    """Fichier des intégrations, complet ou ciblé (0.12.0), à côté de l'inventaire."""
+    from homeassistant.loader import async_get_integration
+
+    from .const import DOMAIN
+
+    version = str((await async_get_integration(hass, DOMAIN)).version)
+    data = await async_build_integrations(hass, export_options(entry), domains, version)
+    content = dump_integrations(data)
+    count = data["meta"]["counts"]["integrations"]
+    if not write:
+        return {"yaml": content, "size_bytes": len(content.encode("utf-8")), "integrations": count}
+    path = integrations_path(resolve_output_path(hass, entry), domains)
+    problem = await hass.async_add_executor_job(destination_problem, hass, path)
+    if problem:
+        raise HomeAssistantError(f"Export impossible vers {path} : {reason_text(hass, *problem)}")
+
+    def _write() -> int:
+        from homeassistant.util.file import write_utf8_file_atomic
+
+        path.parent.mkdir(parents=True, exist_ok=True)
+        write_utf8_file_atomic(str(path), content)
+        return len(content.encode("utf-8"))
+
+    try:
+        size = await hass.async_add_executor_job(_write)
+    except OSError as err:
+        raise HomeAssistantError(f"Impossible d'écrire {path} : {err}") from err
+    return {"path": str(path), "size_bytes": size, "integrations": count}
