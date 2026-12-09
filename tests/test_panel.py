@@ -144,6 +144,9 @@ async def test_brick_registered(hass: HomeAssistant, tmp_path: Path) -> None:
     assert [c["id"] for c in brick["complements"]] == ["package_keeper"]
     assert brick["complements"][0]["repository"] == "systemedomotiqueresilient/ha-package-keeper"
     assert not brick["complements"][0]["required"]
+    # Hors catalogue (2026-12-08) : présenté franchement, dans les deux langues
+    description = brick["complements"][0]["description"]
+    assert "hors catalogue" in description["fr"] and "not in the catalog" in description["en"]
     panel_entry = hass.data[DATA_PANELS]["entity-brief"]
     assert panel_entry.sidebar_title == "Entity Brief" and panel_entry.require_admin
     assert await hass.config_entries.async_unload(entry.entry_id)

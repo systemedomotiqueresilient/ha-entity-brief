@@ -41,3 +41,7 @@ python3 -m pytest -q --cov=custom_components/entity_brief   # couverture ≥ 50 
 ruff check custom_components/
 cd ../ha-core && python3 -m script.hassfest --action validate --integration-path ../ha-entity-brief/custom_components/entity_brief
 ```
+
+## Package Keeper (hors catalogue)
+- Package Keeper a été refusé au catalogue par défaut (2026-12-08) : il écrit du YAML de l'utilisateur. Entity Brief peut le **signaler** (page Compléments, README), toujours présenté comme « dépôt personnalisé, hors catalogue, qui écrit des fichiers YAML dans le dossier packages ».
+- Interdit : l'installer ou ajouter son dépôt par programme, le réclamer par une réparation ou une notification, en faire dépendre une fonction, le citer dans les réponses de `validate`, embarquer son code.

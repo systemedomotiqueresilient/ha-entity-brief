@@ -210,6 +210,10 @@ Without changing anything, the response lists:
 
 What validation cannot see: an incomplete list ("all batteries" with some missing) or questionable logic. Read it anyway.
 
+## Going further: applying the AI's proposals
+
+Entity Brief is read-only and stays that way: it never writes your configuration. To save the packages proposed by the AI from a panel, with a configuration check and automatic rollback, there is a separate, optional integration: [Package Keeper](https://github.com/systemedomotiqueresilient/ha-package-keeper). It is a **custom repository, not in the default catalog**: it writes YAML files in your packages folder, which the catalog does not accept. You install it yourself, from a link, if you want it; Entity Brief works fully without it.
+
 ## File content
 
 ```yaml

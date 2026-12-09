@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/). Les versions antérieures à la 0.9.0 sont résumées d'après l'historique git.
 
+## [0.12.2] - 2026-12-09
+
+### Modifié
+- **Package Keeper présenté franchement** : il n'entrera pas au catalogue par défaut, qui refuse les intégrations écrivant du YAML de l'utilisateur. Sa fiche dans la page Compléments et la nouvelle section « Pour aller plus loin » du README disent qu'il s'agit d'un dépôt personnalisé, hors catalogue, qui écrit des fichiers YAML dans le dossier packages. Entity Brief se contente d'un lien que l'utilisateur choisit d'ouvrir : il n'installe rien, ne le réclame jamais et fonctionne entièrement sans lui.
+
 ## [0.12.1] - 2026-12-05
 
 ### Corrigé

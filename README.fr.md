@@ -210,6 +210,10 @@ La réponse liste, sans rien modifier :
 
 Ce que la validation ne peut pas voir : une liste incomplète (« toutes les piles » à qui il en manque) ou une logique discutable. Relisez quand même.
 
+## Pour aller plus loin : appliquer les propositions de l'IA
+
+Entity Brief est en lecture seule et le reste : il n'écrit jamais votre configuration. Pour enregistrer depuis un panneau les packages proposés par l'IA, avec un contrôle de configuration et un retour arrière automatique, il existe une intégration séparée et facultative : [Package Keeper](https://github.com/systemedomotiqueresilient/ha-package-keeper). C'est un **dépôt personnalisé, hors du catalogue par défaut** : il écrit des fichiers YAML dans votre dossier packages, ce que le catalogue n'accepte pas. Vous l'installez vous-même, par un lien, si vous le souhaitez ; Entity Brief fonctionne entièrement sans lui.
+
 ## Contenu du fichier
 
 ```yaml

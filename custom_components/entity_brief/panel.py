@@ -356,10 +356,14 @@ async def async_join_hub(hass: HomeAssistant, entry: ConfigEntry) -> None:
                     "description": {
                         "fr": "Enregistre les packages YAML proposés par l'IA depuis un panneau, "
                         "avec l'avis d'Entity Brief, un contrôle de configuration et un retour "
-                        "arrière automatique. Entity Brief reste en lecture seule.",
+                        "arrière automatique. Entity Brief reste en lecture seule. "
+                        "Dépôt personnalisé, hors catalogue : il écrit des fichiers YAML dans "
+                        "votre dossier packages.",
                         "en": "Saves the YAML packages proposed by the AI from a panel, with "
                         "Entity Brief's advice, a configuration check and automatic rollback. "
-                        "Entity Brief stays read-only.",
+                        "Entity Brief stays read-only. "
+                        "Custom repository, not in the catalog: it writes YAML files in your "
+                        "packages folder.",
                     },
                     "required": False,
                     "domain": "package_keeper",
