@@ -22,7 +22,7 @@ Intégration Home Assistant (domaine `entity_brief`). Elle exporte la structure 
   - valeur rangée dans `entry.data["admin_notify_target"]` ;
   - envoi par `async_notify_admin`.
 
-## Socle `hub_sdr` (Hub SDR, 0.3.0 depuis Entity Brief 0.11.2)
+## Socle `hub_sdr` (Hub SDR, 0.3.1 depuis Entity Brief 0.12.3)
 - **Référence** : `ha-sdr/hub_sdr/` (spec : note 03 du carnet Evernote). Copié **tel quel** dans `custom_components/entity_brief/hub_sdr/`, jamais modifié ici ; le test `test_hub_copy_identical` vérifie les SHA-256 du `CHANGELOG_hub_sdr.md`.
 - La page est posée par le hub à `/entity-brief` (`async_join_hub` dans `panel.py`). En mode intégré (`hub.embedded`), pas de barre de titre ; le rechargement après mise à jour est géré par le hub. `config_panel` reste False (options flow).
 
@@ -45,3 +45,23 @@ cd ../ha-core && python3 -m script.hassfest --action validate --integration-path
 ## Package Keeper (hors catalogue)
 - Package Keeper a été refusé au catalogue par défaut (2026-12-08) : il écrit du YAML de l'utilisateur. Entity Brief peut le **signaler** (page Compléments, README), toujours présenté comme « dépôt personnalisé, hors catalogue, qui écrit des fichiers YAML dans le dossier packages ».
 - Interdit : l'installer ou ajouter son dépôt par programme, le réclamer par une réparation ou une notification, en faire dépendre une fonction, le citer dans les réponses de `validate`, embarquer son code.
+
+## Lien « Fiche de l'intégration » (2026-12-14)
+- La clé `substack_url` du descripteur du hub pointe vers la page du site SDR : https://www.systemedomotiqueresilient.fr/integrations/entity-brief/ (renommage de la clé prévu dans hub_sdr 0.4.0). Le même lien figure en tête des deux README.
+
+## Liste de fin de version obligatoire (note 00, 2026-12-14)
+Une version n'est terminée que si tout est fait dans le même tour de travail que le code :
+1. CHANGELOG et versions cohérents partout (manifest, const, VERSION, panneau).
+2. Fiche Notion « Fiche intégration — Entity Brief » (dossier Intégration_SDR) : version couverte, statut, HA minimum, mode d'installation, date, journal des versions. Pas de tableau.
+3. Fichier MD `entity-brief.md` pour le site (modèle de la note 26), remis à Mathieu.
+4. Ligne de la page Notion « Suivi des intégrations SDR au Marketplace ».
+5. Entrée dans la note 02 : version, commit, points 2 à 4 faits ou impossibles.
+6. Bundle avec HEAD (`git bundle list-heads` doit montrer HEAD et main), identité Git conforme.
+Un changement de statut sans version (PR, refus, nouvelle exigence de HA) déclenche les points 2 à 5.
+
+## Règles communes à retenir (note 00)
+- **Identité Git** : auteur et committer `systemedomotiqueresilient <317274367+systemedomotiqueresilient@users.noreply.github.com>` ; Claude comme co-auteur accepté ; jamais l'ancienne adresse noreply sans l'id, ni une adresse personnelle. Contrôle : `git log --all --format='%an <%ae> | %cn <%ce>' | sort -u`.
+- **CHANGELOG** : phrase d'en-tête Keep a Changelog 1.1.0 (fr) et SemVer ; rubriques Ajouté, Modifié, Obsolète, Supprimé, Corrigé, Sécurité.
+- **Dépôt GitHub** : description en anglais ; zip construit à chaque push sur main (job `build-zip` de `validate.yml`) ; topics fixés par Mathieu avec `gh repo edit`, contrôlés par le job `repository`.
+- **Ressources proposées, jamais copiées** : blueprints, modèles et entrées sont proposés par un bouton natif de HA ou un texte à copier, jamais écrits par l'intégration.
+- **README et ROADMAP** : modèle SDR à venir dans ha-sdr ; garder la structure actuelle d'ici là.

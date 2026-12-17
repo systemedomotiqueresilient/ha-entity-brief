@@ -47,7 +47,9 @@ _LOGGER = logging.getLogger(__name__)
 
 PANEL_URL_PATH = "entity-brief"
 PANEL_ICON = "mdi:clipboard-list-outline"
-SUBSTACK_URL = "https://systemedomotiqueresilient.substack.com"
+# Fiche de l'intégration sur le site SDR (décision de Mathieu du 2026-12-14). La clé du
+# descripteur reste « substack_url » jusqu'au renommage prévu dans hub_sdr 0.4.0.
+FICHE_URL = "https://www.systemedomotiqueresilient.fr/integrations/entity-brief/"
 PANEL_ELEMENT = "entity-brief-panel"
 FRONTEND_URL = "/entity_brief_static"
 DOWNLOAD_URL = "/api/entity_brief/download"
@@ -342,7 +344,7 @@ async def async_join_hub(hass: HomeAssistant, entry: ConfigEntry) -> None:
             "sections": [],
             "status_command": f"{DOMAIN}/hub_status",
             "api": "entity_brief_api v1",
-            "substack_url": SUBSTACK_URL,
+            "substack_url": FICHE_URL,
             # Page « Compléments » du Hub SDR (socle 0.2.0). L'application Companion
             # (téléphone admin) est proposée par le hub lui-même, pas par chaque brique.
             "complements": [

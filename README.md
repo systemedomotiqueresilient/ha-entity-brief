@@ -17,6 +17,8 @@ Entity Brief exports the *structure* of your Home Assistant — floors, areas, d
 - 🧹 **No private-life data**: no states, no history, no GPS coordinates, no IP addresses. Attributes go through an allow-list.
 - 🧠 **Built for LLMs**: area → device → entity hierarchy, compact lists, and a header that tells the AI how to read the file.
 
+📖 **Integration page** (in French): [https://www.systemedomotiqueresilient.fr/integrations/entity-brief/](https://www.systemedomotiqueresilient.fr/integrations/entity-brief/)
+
 <!-- ha-marketplace:exclude-start -->
 ## Installation
 

@@ -17,6 +17,8 @@ Entity Brief exporte la *structure* de votre Home Assistant — étages, pièces
 - 🧹 **Aucune donnée de vie privée** : ni états, ni historique, ni coordonnées GPS, ni IP. Les attributs passent par une liste blanche.
 - 🧠 **Pensé pour les LLM** : hiérarchie pièce → appareil → entité, listes compactes, en-tête qui explique à l'IA comment lire le fichier.
 
+📖 **Fiche de l'intégration** : [https://www.systemedomotiqueresilient.fr/integrations/entity-brief/](https://www.systemedomotiqueresilient.fr/integrations/entity-brief/)
+
 <!-- ha-marketplace:exclude-start -->
 ## Installation
 
