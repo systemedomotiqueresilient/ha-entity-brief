@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/). Les versions antérieures à la 0.9.0 sont résumées d'après l'historique git.
 
+## [0.12.4] - 2026-12-17
+
+### Corrigé
+- **Syntaxe ancienne signalée seulement là où elle a un sens.** L'avis de `validate` prenait le `platform:` de n'importe quelle plateforme (capteur `derivative`, `template`, `rest`…) pour un ancien déclencheur, et un `service:` placé dans des données pour une ancienne action. Sur un jeu réel de 41 packages, des packages sans aucune syntaxe ancienne étaient marqués « à moderniser » par la vérification nocturne de Package Keeper. Désormais : `service:` seulement dans une étape d'action (y compris les actions des entités template, `turn_on`, `turn_off`…), `platform:` seulement dans un déclencheur, et `trigger:` / `condition:` / `action:` en liste seulement dans une automatisation ou une entité template à déclencheurs. Mêmes règles que le bouton « Moderniser » de Package Keeper 0.8.0 : un package signalé est un package que ce bouton sait réécrire.
+
 ## [0.12.3] - 2026-12-17
 
 ### Modifié

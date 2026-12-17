@@ -89,6 +89,25 @@ def _walk(node: Any, path: str = "") -> Iterator[tuple[Any, str]]:
             yield from _walk(value, f"{path}[{index}]")
 
 
+# Contextes de la syntaxe ancienne, identiques à ceux de Package Keeper (modernize.py)
+LEGACY_ACTION_KEYS = frozenset({
+    "action", "actions", "sequence", "then", "else", "default", "parallel",
+    "turn_on", "turn_off", "press", "set_value", "select_option", "open_cover", "close_cover",
+    "stop_cover", "set_cover_position", "set_cover_tilt_position", "lock", "unlock", "open",
+    "set_level", "set_percentage", "set_preset_mode", "set_oscillating", "set_direction",
+    "set_temperature", "set_hvac_mode", "set_fan_mode", "set_swing_mode", "start", "pause",
+    "stop", "return_to_base", "clean_spot", "locate", "set_fan_speed", "arm_away", "arm_home",
+    "arm_night", "arm_vacation", "arm_custom_bypass", "disarm", "trigger_action",
+})
+LEGACY_TRIGGER_KEYS = frozenset({"trigger", "triggers", "wait_for_trigger"})
+_INDEX_RE = re.compile(r"(\[\d+\])+$")
+
+
+def _parent(path: str) -> str:
+    """Clé qui contient ce nœud : « automation[0].trigger[1] » → « trigger »."""
+    return _INDEX_RE.sub("", path.rsplit(".", 1)[-1])
+
+
 def _entity_ids(value: Any) -> list[str]:
     if isinstance(value, str):
         parts = [part.strip() for part in value.split(",")]
@@ -183,18 +202,24 @@ def async_validate_yaml(hass: HomeAssistant, text: str) -> dict[str, Any]:
             if not isinstance(node, dict):
                 continue
 
-            # Syntaxe historique (fonctionne encore, mais signe d'une IA qui écrit de mémoire)
-            if isinstance(node.get("service"), str):
+            # Syntaxe historique (fonctionne encore, mais signe d'une IA qui écrit de mémoire).
+            # Seulement là où elle a un sens, avec les mêmes règles que le bouton « Moderniser »
+            # de Package Keeper : le « platform: » d'un capteur n'est pas un déclencheur.
+            parent = _parent(path)
+            if isinstance(node.get("service"), str) and parent in LEGACY_ACTION_KEYS \
+                    and "action" not in node:
                 legacy.add("« service: » → « action: »")
-            if isinstance(node.get("platform"), str) and "trigger" not in node:
+            if isinstance(node.get("platform"), str) and parent in LEGACY_TRIGGER_KEYS \
+                    and "trigger" not in node:
                 legacy.add("« platform: » dans un déclencheur → « trigger: »")
-            for old, new in (
-                ("trigger", "triggers"),
-                ("condition", "conditions"),
-                ("action", "actions"),
-            ):
-                if isinstance(node.get(old), list):
-                    legacy.add(f"« {old}: » (liste) → « {new}: »")
+            if "trigger" in node or "triggers" in node:
+                for old, new in (
+                    ("trigger", "triggers"),
+                    ("condition", "conditions"),
+                    ("action", "actions"),
+                ):
+                    if isinstance(node.get(old), list) and new not in node:
+                        legacy.add(f"« {old}: » (liste) → « {new}: »")
 
             # entity_id explicites
             if "entity_id" in node and not _is_template(node["entity_id"]):

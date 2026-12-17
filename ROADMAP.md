@@ -1,6 +1,7 @@
 # Feuille de route
 
 ## Fait
+- **0.12.4** : syntaxe ancienne signalée seulement dans son contexte (mêmes règles que « Moderniser » de Package Keeper).
 - **0.12.3** : lien « Fiche de l'intégration » vers le site SDR, socle hub_sdr 0.3.1, zip à chaque push et contrôle des topics.
 - **0.12.2** : Package Keeper présenté comme dépôt personnalisé, hors catalogue (page Compléments, README).
 - **0.12.0** : fichier des intégrations (`entity_brief_integrations.yaml`), complet et ciblé, dans le panneau et par l'action. 0.12.1 : plateformes YAML et clé des réparations.

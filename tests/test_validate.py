@@ -328,3 +328,32 @@ actions:
     data: {backup: true}
 """)
     assert len(result["warnings"]) == 1 and "mise à jour automatique" in result["warnings"][0]
+
+
+async def test_legacy_only_in_its_context(hass: HomeAssistant, setup) -> None:
+    """Le « platform: » d'un capteur ou un « service: » dans des données ne sont pas
+    de la syntaxe ancienne (mêmes règles que le bouton « Moderniser » de Package Keeper)."""
+    hass.services.async_register("shell_command", "eteindre", lambda call: None)
+    result = await _validate(hass, """
+sensor:
+  - platform: derivative
+    source: sensor.temperature_salon
+switch:
+  - platform: template
+    switches:
+      pc:
+        turn_off:
+          - action: shell_command.eteindre
+            data:
+              service: "une donnée"
+""")
+    assert not [w for w in result["warnings"] if w.startswith("Syntaxe ancienne")]
+    result = await _validate(hass, """
+switch:
+  - platform: template
+    switches:
+      pc:
+        turn_off:
+          - service: shell_command.eteindre
+""")
+    assert "Syntaxe ancienne : « service: » → « action: »" in result["warnings"]
