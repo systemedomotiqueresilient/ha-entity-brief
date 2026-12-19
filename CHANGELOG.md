@@ -2,6 +2,15 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/). Les versions antérieures à la 0.9.0 sont résumées d'après l'historique git.
 
+## [0.12.5] - 2026-12-19
+
+### Corrigé
+- **Plus aucun accès disque sur la boucle d'événements** (leçon de la revue du catalogue, 2026-12-18) : la vérification du chemin d'un fichier à valider (`validate` avec `path`) passe par l'exécuteur, la comparaison avec le dossier de configuration pour Watchman ne lit plus le disque, et la détection d'une intégration qui remplace une intégration native (fichier des intégrations) passe aussi par l'exécuteur. Une garde dans les tests fait désormais échouer tout appel de ce genre.
+- **Socle `hub_sdr` 0.3.2** (ha-sdr `75eaf0b`, empreintes vérifiées par un test) : plus aucun rechargement automatique de la page quand une nouvelle version est installée ; le bandeau propose un bouton « Recharger la page » (revue du catalogue, PR hacs/default #15482).
+
+### Modifié
+- Le panneau vide ses éléments avec `replaceChildren()` : plus aucun `innerHTML`. Un test interdit `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `location.reload` et `sessionStorage` dans le panneau.
+
 ## [0.12.4] - 2026-12-17
 
 ### Corrigé

@@ -4,7 +4,7 @@
 // inséré avec textContent, jamais en HTML.
 
 // Doit être identique à VERSION (const.py) : un test le vérifie
-const PANEL_VERSION = "0.12.4";
+const PANEL_VERSION = "0.12.5";
 // Au-delà, certaines IA refusent un collage : mieux vaut joindre le fichier
 const COPY_WARN_BYTES = 150 * 1024;
 
@@ -160,7 +160,7 @@ class EntityBriefPanel extends HTMLElement {
   }
 
   async _init() {
-    this.shadowRoot.innerHTML = "";
+    this.shadowRoot.replaceChildren();
     this.shadowRoot.append(this._el("style", { text: STYLE }));
     this._root = this._el("div");
     this.shadowRoot.append(this._root);
@@ -328,7 +328,7 @@ class EntityBriefPanel extends HTMLElement {
     const t = this.t;
     const s = this._state;
     const o = s.overview;
-    this._root.innerHTML = "";
+    this._root.replaceChildren();
     // Dans le Hub SDR, la barre de titre est celle du hub : on garde la version
     this._root.append(this._el("div", { class: this._embedded ? "head-embedded" : "top" },
       this._embedded ? null : this._el("span", { text: t.title }),

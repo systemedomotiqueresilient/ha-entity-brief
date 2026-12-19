@@ -40,7 +40,10 @@ _CROSS_DOMAIN = frozenset({"homeassistant", "notify", "persistent_notification"}
 
 
 def resolve_draft_path(hass: HomeAssistant, raw: str) -> str:
-    """Fichier à valider : .yaml/.yml dans /config ou /share, jamais secrets.yaml."""
+    """Fichier à valider : .yaml/.yml dans /config ou /share, jamais secrets.yaml.
+
+    realpath suit les liens symboliques, donc lit le disque : à appeler dans l'exécuteur.
+    """
     path = os.path.realpath(hass.config.path(raw.strip()))
     roots = [os.path.realpath(hass.config.config_dir), "/share"]
     inside = any(path == root or path.startswith(root + os.sep) for root in roots)

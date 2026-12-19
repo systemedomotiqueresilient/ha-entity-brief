@@ -229,7 +229,8 @@ async def async_build_integrations(
             fiche["repository"] = repository
             if repository:
                 fiche["code"] = f"{repository} (dossier custom_components/{domain})"
-            if integration.overwrites_built_in:
+            # overwrites_built_in vérifie sur le disque l'existence du dossier du cœur
+            if await hass.async_add_executor_job(lambda i=integration: i.overwrites_built_in):
                 fiche["overrides_core"] = True
         fiche["documentation"] = integration.documentation
         fiche["issue_tracker"] = integration.issue_tracker

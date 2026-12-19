@@ -1,6 +1,7 @@
 # Feuille de route
 
 ## Fait
+- **0.12.5** : aucun accès disque sur la boucle d'événements (garde dans les tests), socle hub_sdr 0.3.2 sans rechargement automatique, plus d'innerHTML.
 - **0.12.4** : syntaxe ancienne signalée seulement dans son contexte (mêmes règles que « Moderniser » de Package Keeper).
 - **0.12.3** : lien « Fiche de l'intégration » vers le site SDR, socle hub_sdr 0.3.1, zip à chaque push et contrôle des topics.
 - **0.12.2** : Package Keeper présenté comme dépôt personnalisé, hors catalogue (page Compléments, README).

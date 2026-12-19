@@ -64,8 +64,10 @@ def export_pattern(path: Path) -> str:
 
 
 def _inside_config(hass: HomeAssistant, path: Path) -> bool:
-    config = os.path.realpath(hass.config.config_dir)
-    return os.path.realpath(path).startswith(config + os.sep)
+    # Comparaison de chemins seulement (abspath ne lit pas le disque : appelé sur la boucle).
+    # Watchman analyse les fichiers sous /config par leur chemin, sans suivre les liens.
+    config = os.path.abspath(hass.config.config_dir)
+    return os.path.abspath(path).startswith(config + os.sep)
 
 
 @callback
