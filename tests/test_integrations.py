@@ -5,14 +5,13 @@ from __future__ import annotations
 from pathlib import Path
 from unittest.mock import patch
 
-import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser
-import yaml
-
 from homeassistant.const import __version__ as HA_VERSION
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser
+import yaml
 
 from custom_components.entity_brief import integrations as integrations_mod
 from custom_components.entity_brief.const import (
@@ -71,7 +70,7 @@ def test_paths() -> None:
 
 
 async def test_fiches_without_secrets(hass: HomeAssistant, tmp_path: Path) -> None:
-    entry = await _setup(hass, tmp_path)
+    await _setup(hass, tmp_path)
     other = MockConfigEntry(
         domain="sun",
         title="Compte moi@example.com",
@@ -242,8 +241,9 @@ async def test_panel_integrations(
 
 async def test_destination_problem_is_reported(hass: HomeAssistant, tmp_path: Path) -> None:
     entry = await _setup(hass, tmp_path)
-    from custom_components.entity_brief.runner import async_write_integrations
     from homeassistant.exceptions import HomeAssistantError
+
+    from custom_components.entity_brief.runner import async_write_integrations
 
     with (
         patch(

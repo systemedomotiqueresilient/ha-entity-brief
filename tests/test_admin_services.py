@@ -4,11 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser
-
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import Unauthorized
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser
 
 from custom_components.entity_brief.const import CONF_OUTPUT_PATH, DOMAIN
 

@@ -3,11 +3,10 @@
 from pathlib import Path
 from unittest.mock import patch
 
-import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.entity_brief.const import CONF_OUTPUT_PATH, DOMAIN
 
@@ -145,7 +144,7 @@ async def test_alerts_once_per_situation(hass: HomeAssistant) -> None:
 
 async def test_meta_has_version(hass: HomeAssistant, tmp_path: Path) -> None:
     import yaml as _yaml
-    entry = await _setup(hass, str(tmp_path / "e.yaml"))
+    await _setup(hass, str(tmp_path / "e.yaml"))
     await hass.services.async_call(DOMAIN, "export", {}, blocking=True)
     meta = _yaml.safe_load((tmp_path / "e.yaml").read_text(encoding="utf-8"))["meta"]
     from homeassistant.loader import async_get_integration

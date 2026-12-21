@@ -4,7 +4,7 @@
 // inséré avec textContent, jamais en HTML.
 
 // Doit être identique à VERSION (const.py) : un test le vérifie
-const PANEL_VERSION = "0.12.5";
+const PANEL_VERSION = "0.12.6";
 // Au-delà, certaines IA refusent un collage : mieux vaut joindre le fichier
 const COPY_WARN_BYTES = 150 * 1024;
 

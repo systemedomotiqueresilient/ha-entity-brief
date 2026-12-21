@@ -4,11 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.entity_brief.admin_phone import CONF_ADMIN_NOTIFY_TARGET
 from custom_components.entity_brief.config_flow import _renamed_path, legacy_entry

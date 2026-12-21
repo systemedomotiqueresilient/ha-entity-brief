@@ -17,6 +17,8 @@ Entity Brief exports the *structure* of your Home Assistant — floors, areas, d
 - 🧹 **No private-life data**: no states, no history, no GPS coordinates, no IP addresses. Attributes go through an allow-list.
 - 🧠 **Built for LLMs**: area → device → entity hierarchy, compact lists, and a header that tells the AI how to read the file.
 
+**Status:** In the Home Assistant Marketplace catalog.
+
 📖 **Integration page** (in French): [https://www.systemedomotiqueresilient.fr/integrations/entity-brief/](https://www.systemedomotiqueresilient.fr/integrations/entity-brief/)
 
 <!-- ha-marketplace:exclude-start -->
@@ -71,18 +73,9 @@ Order of magnitude on a real 2,400-entity installation: **470 KB → 170 KB** (�
 
 Everything can be changed later through *Configure*.
 
-### Admin phone, shared by the SDR integrations
-
-Entity Brief shares a convention with the other SDR integrations (Sentinel Report, Deferred Restart, Partition Map…): each one creates its own **Admin phone** entity (a diagnostic sensor) showing where it sends its alerts.
-
-- **At installation**, the field is pre-filled with the phone already chosen in another SDR integration. If several different ones exist, they are offered as a choice. If there are none, the Companion app phones are offered.
-- **The value is copied into Entity Brief.** Removing the integration that suggested it does not lose it, and you can change it at any time through *Configure*.
-- **Read-only**: Entity Brief reads the other integrations' entity but never writes to it.
-- **Upgrading from 0.8.x**: the "phone to notify" you already set is carried over automatically, nothing to enter again.
-
 ## Usage
 
-### The “Entity Brief” panel (0.10.0, the simplest way)
+### The “Entity Brief” panel (the simplest way)
 
 In the sidebar, for administrators. If other SDR integrations are installed (Package Keeper, Partition Map…), Home Assistant offers, through a repair, to group them under a single **Hub SDR** entry; the `/entity-brief` address keeps working. No need for Samba:
 1. **Generate**: the full inventory, or a targeted one by picking floors, areas, labels or domains.
@@ -137,7 +130,7 @@ Beginners give the full export; more advanced users choose what they share.
 
 Then, in the conversation with the AI: *"Here is my home inventory. Write a package that sets every radiator upstairs to eco when the alarm is armed."*
 
-## Integrations file (0.12.0)
+## Integrations file
 
 Next to the inventory, Entity Brief writes **`entity_brief_integrations.yaml`**: one identity card per installed integration, so that an AI knows **exactly which integration** you have and where to read **its** code, instead of guessing from a web search that may confuse two integrations with similar names. It is also handy when you develop your own integrations (is this integration installed? configured? which actions does it offer?).
 
@@ -285,6 +278,19 @@ sensor:
 
 An export started while Home Assistant is still starting (for example by an automation triggered at startup) may be incomplete: YAML entities without `unique_id` not created yet, some values missing. It is marked `meta.ha_state: starting`, and the header asks the AI to point it out.
 
+## Admin phone
+
+Entity Brief shares a convention with the other SDR integrations (Sentinel Report, Deferred Restart, Partition Map…): each one creates its own **Admin phone** entity (a diagnostic sensor) showing where it sends its alerts.
+
+- **At installation**, the field is pre-filled with the phone already chosen in another SDR integration. If several different ones exist, they are offered as a choice. If there are none, the Companion app phones are offered.
+- **The value is copied into Entity Brief.** Removing the integration that suggested it does not lose it, and you can change it at any time through *Configure*.
+- **Read-only**: Entity Brief reads the other integrations' entity but never writes to it.
+- **Upgrading from 0.8.x**: the "phone to notify" you already set is carried over automatically, nothing to enter again.
+
+## Hub SDR
+
+When several SDR integrations are installed, Home Assistant offers, through a repair, to group their panels under a single **Hub SDR** sidebar entry. Entity Brief then has its own page there (the `/entity-brief` address keeps working), with a **Complements** page that suggests Package Keeper.
+
 ## Removal
 
 1. *Settings → Devices & services → Entity Brief → ⋮ → Delete*. The buttons, the sensor and the panel disappear; the repairs and notifications of Entity Brief are removed.
@@ -295,11 +301,17 @@ An export started while Home Assistant is still starting (for example by an auto
 
 ```bash
 pip install -r requirements_test.txt
-pytest
+pytest --cov
+ruff check custom_components/ tests/
+python tools/iqs_check.py custom_components/entity_brief
 ```
 
-Releasing a version: create a GitHub release tagged `vX.Y.Z`. The `release.yml` workflow writes the version into `manifest.json` and attaches `entity_brief.zip`.
+Releasing a version: set the version in `manifest.json`, `const.py`, `VERSION` and the panel, then create a GitHub release tagged `vX.Y.Z` with the same number. The `release.yml` workflow checks that the tag matches `manifest.json` and attaches `entity_brief.zip`.
+
+## Contributing
+
+Issues are welcome. Pull requests only after the maintainer's explicit approval in an issue: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).

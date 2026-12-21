@@ -2,12 +2,11 @@
 
 from pathlib import Path
 
-import pytest
-import yaml
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-
 from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.helpers import entity_registry as er
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+import yaml
 
 from custom_components.entity_brief.const import (
     CONF_INCLUDE_PACKAGES,

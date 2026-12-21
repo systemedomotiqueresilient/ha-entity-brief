@@ -2,11 +2,10 @@
 
 from pathlib import Path
 
-import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.entity_brief.const import CONF_OUTPUT_PATH, DOMAIN
 

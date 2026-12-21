@@ -2,16 +2,15 @@
 
 from pathlib import Path
 
-import pytest
-import yaml
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-
 from homeassistant import config_entries
 from homeassistant.components import persistent_notification
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+import yaml
 
 from custom_components.entity_brief.const import CONF_OUTPUT_PATH, DOMAIN
 

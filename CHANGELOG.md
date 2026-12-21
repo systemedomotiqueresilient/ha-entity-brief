@@ -2,6 +2,17 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/). Les versions antérieures à la 0.9.0 sont résumées d'après l'historique git.
 
+## [0.12.6] - 2026-12-22
+
+### Ajouté
+- **CONTRIBUTING.md** commun aux dépôts SDR (ha-sdr templates 1.1.0) : les issues sont bienvenues, les pull requests seulement après l'accord du mainteneur dans une issue. Section « Contributing » / « Contribuer » dans les deux README.
+- **Socle `hub_sdr` 0.3.3** (ha-sdr `c257830`, empreintes vérifiées par un test) : une invitation discrète à mettre une étoile sur GitHub, affichée aux administrateurs après 7 jours, qui disparaît pour de bon au premier clic. Jamais de réparation ni de notification.
+
+### Modifié
+- **README au plan commun SDR** (templates 1.0.0), mêmes titres dans le même ordre en anglais et en français : ligne « Statut » sous la présentation, description du dépôt traduite en tête du README français, plus de numéro de version dans les titres, sections « Téléphone admin » et « Hub SDR » avant la suppression, commandes de développement du modèle.
+- **ROADMAP au modèle SDR** : plus de rubrique « Fait » (l'historique est ici), rubriques Prévu, Idées, Écarté et Jalons.
+- **Workflows du modèle SDR** : la release vérifie désormais que le tag correspond à la version de `manifest.json` au lieu de la réécrire.
+
 ## [0.12.5] - 2026-12-19
 
 ### Corrigé

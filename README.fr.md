@@ -7,6 +7,8 @@
 [![Release](https://img.shields.io/github/v/release/systemedomotiqueresilient/ha-entity-brief)](https://github.com/systemedomotiqueresilient/ha-entity-brief/releases)
 <!-- ha-marketplace:exclude-end -->
 
+*Exporte la structure de votre Home Assistant (étages, pièces, appareils, entités), sans aucun état, pour qu'une IA écrive des automatisations avec les vrais noms.*
+
 > **Anciennement Entity Inventory.** L'intégration a changé de nom et de domaine en 0.11.0 (`entity_inventory` → `entity_brief`) : une autre intégration, sans rapport, utilise aussi le domaine `entity_inventory`, et Home Assistant ne peut pas installer deux intégrations de même domaine. Si vous aviez Entity Inventory : installez Entity Brief, ses réglages sont repris à l'installation, puis supprimez Entity Inventory. Les entity_id des boutons et le nom du fichier exporté changent (`entity_brief.yaml`).
 
 **Donnez à une IA le plan de votre maison, pas les clés.**
@@ -16,6 +18,8 @@ Entity Brief exporte la *structure* de votre Home Assistant — étages, pièces
 - 🔒 **Aucun accès distant** : pas de MCP, pas de jeton, pas d'API ouverte. L'IA ne voit qu'un fichier que vous relisez.
 - 🧹 **Aucune donnée de vie privée** : ni états, ni historique, ni coordonnées GPS, ni IP. Les attributs passent par une liste blanche.
 - 🧠 **Pensé pour les LLM** : hiérarchie pièce → appareil → entité, listes compactes, en-tête qui explique à l'IA comment lire le fichier.
+
+**Statut :** au catalogue du Marketplace de Home Assistant.
 
 📖 **Fiche de l'intégration** : [https://www.systemedomotiqueresilient.fr/integrations/entity-brief/](https://www.systemedomotiqueresilient.fr/integrations/entity-brief/)
 
@@ -71,18 +75,9 @@ Ordre de grandeur sur une installation réelle de 2 400 entités : **470 Ko → 
 
 Tout se modifie ensuite via *Configurer*.
 
-### Téléphone admin, commun aux intégrations SDR
-
-Entity Brief partage une convention avec les autres intégrations SDR (Sentinel Report, Deferred Restart, Partition Map…) : chacune crée sa propre entité **Téléphone admin** (capteur de diagnostic) qui indique où elle envoie ses alertes.
-
-- **À l'installation**, le champ est prérempli avec le téléphone déjà choisi dans une autre intégration SDR. S'il y en a plusieurs différents, ils sont proposés au choix. S'il n'y en a aucun, ce sont les téléphones de l'application Companion qui sont proposés.
-- **La valeur est copiée dans Entity Brief.** Supprimer l'intégration qui l'avait proposée ne la fait pas perdre, et vous pouvez la changer à tout moment via *Configurer*.
-- **Lecture seule** : Entity Brief lit l'entité des autres intégrations, mais n'y écrit jamais.
-- **Mise à jour depuis la 0.8.x** : le « téléphone à prévenir » déjà réglé est repris automatiquement, sans rien ressaisir.
-
 ## Utilisation
 
-### Le panneau « Entity Brief » (0.10.0, le plus simple)
+### Le panneau « Entity Brief » (le plus simple)
 
 Dans la barre latérale, pour les administrateurs. Si d'autres intégrations SDR sont installées (Package Keeper, Partition Map…), Home Assistant propose, par une réparation, de les regrouper sous une seule entrée **Hub SDR** ; l'adresse `/entity-brief` reste valable. Aucun besoin de Samba :
 1. **Générer** : l'inventaire complet, ou ciblé en choisissant des étages, pièces, étiquettes ou domaines.
@@ -137,7 +132,7 @@ Le débutant donne l'export complet ; l'utilisateur plus avancé choisit ce qu'i
 
 Puis, dans la conversation avec l'IA : *« Voici l'inventaire de ma maison. Écris un package qui passe tous les radiateurs de l'étage en eco quand l'alarme est armée. »*
 
-## Fichier des intégrations (0.12.0)
+## Fichier des intégrations
 
 À côté de l'inventaire, Entity Brief écrit **`entity_brief_integrations.yaml`** : une fiche d'identité par intégration installée, pour que l'IA sache **exactement quelle intégration** vous avez et où lire **son** code, au lieu de deviner par une recherche web qui peut confondre deux intégrations aux noms proches. Il sert aussi quand vous développez vos propres intégrations (telle intégration est-elle installée ? configurée ? quelles actions propose-t-elle ?).
 
@@ -285,7 +280,20 @@ sensor:
 
 Un export lancé pendant le démarrage de Home Assistant (par exemple par une automatisation déclenchée au démarrage) peut être incomplet : entités YAML sans `unique_id` pas encore créées, quelques valeurs absentes. Il est marqué `meta.ha_state: starting`, et l'en-tête demande à l'IA de le signaler.
 
-## Désinstallation
+## Téléphone admin
+
+Entity Brief partage une convention avec les autres intégrations SDR (Sentinel Report, Deferred Restart, Partition Map…) : chacune crée sa propre entité **Téléphone admin** (capteur de diagnostic) qui indique où elle envoie ses alertes.
+
+- **À l'installation**, le champ est prérempli avec le téléphone déjà choisi dans une autre intégration SDR. S'il y en a plusieurs différents, ils sont proposés au choix. S'il n'y en a aucun, ce sont les téléphones de l'application Companion qui sont proposés.
+- **La valeur est copiée dans Entity Brief.** Supprimer l'intégration qui l'avait proposée ne la fait pas perdre, et vous pouvez la changer à tout moment via *Configurer*.
+- **Lecture seule** : Entity Brief lit l'entité des autres intégrations, mais n'y écrit jamais.
+- **Mise à jour depuis la 0.8.x** : le « téléphone à prévenir » déjà réglé est repris automatiquement, sans rien ressaisir.
+
+## Hub SDR
+
+Quand plusieurs intégrations SDR sont installées, Home Assistant propose, par une réparation, de regrouper leurs panneaux sous une seule entrée **Hub SDR** du menu. Entity Brief y a alors sa propre page (l'adresse `/entity-brief` continue de fonctionner), avec une page **Compléments** qui propose Package Keeper.
+
+## Suppression
 
 1. *Paramètres → Appareils et services → Entity Brief → ⋮ → Supprimer*. Les boutons, le capteur et le panneau disparaissent ; les réparations et notifications d'Entity Brief sont retirées.
 2. Désinstallez-la depuis le Marketplace (ou supprimez `custom_components/entity_brief`), puis redémarrez Home Assistant.
@@ -295,11 +303,17 @@ Un export lancé pendant le démarrage de Home Assistant (par exemple par une au
 
 ```bash
 pip install -r requirements_test.txt
-pytest
+pytest --cov
+ruff check custom_components/ tests/
+python tools/iqs_check.py custom_components/entity_brief
 ```
 
-Publier une version : créer une release GitHub taguée `vX.Y.Z`. Le workflow `release.yml` écrit la version dans `manifest.json` et attache `entity_brief.zip`.
+Publier une version : mettre le numéro dans `manifest.json`, `const.py`, `VERSION` et le panneau, puis créer une release GitHub au tag `vX.Y.Z` du même numéro. Le workflow `release.yml` vérifie que le tag correspond à `manifest.json` et joint `entity_brief.zip`.
+
+## Contribuer
+
+Les issues sont bienvenues. Les pull requests seulement après l'accord explicite du mainteneur dans une issue : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
-MIT
+MIT — voir [LICENSE](LICENSE).

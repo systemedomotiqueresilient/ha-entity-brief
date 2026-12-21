@@ -4,10 +4,6 @@ from enum import Enum
 from pathlib import Path
 import re
 
-import pytest
-import yaml
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -18,6 +14,9 @@ from homeassistant.helpers import (
     floor_registry as fr,
     label_registry as lr,
 )
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+import yaml
 
 from custom_components.entity_brief.const import (
     CONF_EXCLUDED_INTEGRATIONS,

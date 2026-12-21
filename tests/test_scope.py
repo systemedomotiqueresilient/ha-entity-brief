@@ -2,10 +2,6 @@
 
 from pathlib import Path
 
-import pytest
-import yaml
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import (
@@ -15,6 +11,9 @@ from homeassistant.helpers import (
     floor_registry as fr,
     label_registry as lr,
 )
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+import yaml
 
 from custom_components.entity_brief.const import CONF_OUTPUT_PATH, DOMAIN
 

@@ -22,7 +22,7 @@ Intégration Home Assistant (domaine `entity_brief`). Elle exporte la structure 
   - valeur rangée dans `entry.data["admin_notify_target"]` ;
   - envoi par `async_notify_admin`.
 
-## Socle `hub_sdr` (Hub SDR, 0.3.2 depuis Entity Brief 0.12.5)
+## Socle `hub_sdr` (Hub SDR, 0.3.3 depuis Entity Brief 0.12.6)
 - **Référence** : `ha-sdr/hub_sdr/` (spec : note 03 du carnet Evernote). Copié **tel quel** dans `custom_components/entity_brief/hub_sdr/`, jamais modifié ici ; le test `test_hub_copy_identical` vérifie les SHA-256 du `CHANGELOG_hub_sdr.md`.
 - La page est posée par le hub à `/entity-brief` (`async_join_hub` dans `panel.py`). En mode intégré (`hub.embedded`), pas de barre de titre ; le rechargement après mise à jour est géré par le hub. `config_panel` reste False (options flow).
 
@@ -70,4 +70,4 @@ Un changement de statut sans version (PR, refus, nouvelle exigence de HA) décle
 - **CHANGELOG** : phrase d'en-tête Keep a Changelog 1.1.0 (fr) et SemVer ; rubriques Ajouté, Modifié, Obsolète, Supprimé, Corrigé, Sécurité.
 - **Dépôt GitHub** : description en anglais ; zip construit à chaque push sur main (job `build-zip` de `validate.yml`) ; topics fixés par Mathieu avec `gh repo edit`, contrôlés par le job `repository`.
 - **Ressources proposées, jamais copiées** : blueprints, modèles et entrées sont proposés par un bouton natif de HA ou un texte à copier, jamais écrits par l'intégration.
-- **README et ROADMAP** : modèle SDR à venir dans ha-sdr ; garder la structure actuelle d'ici là.
+- **README, ROADMAP, CONTRIBUTING, workflows** : modèles SDR de `ha-sdr/templates` (1.1.0) appliqués en 0.12.6. README.md et README.fr.md ont les mêmes titres dans le même ordre ; ROADMAP sans rubrique « Fait » ; CONTRIBUTING.md copié tel quel. La clé `documentation` du manifest pointe vers le dépôt GitHub (invitation à l'étoile du hub 0.3.3).
