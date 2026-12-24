@@ -84,6 +84,11 @@ Dans la barre latérale, pour les administrateurs. Si d'autres intégrations SDR
 2. **Télécharger** le fichier, puis le joindre à la conversation avec l'IA. Ça marche aussi depuis l'application Companion.
 3. Ou **Copier** l'inventaire et le coller dans la conversation. Au-delà de 150 Ko, le panneau prévient : certaines IA refusent un collage aussi long, joindre le fichier est alors préférable.
 
+**Après un export par pièce** (0.13.0), le panneau liste les automatisations de cette pièce, les indisponibles en tête :
+- **Télécharger le YAML** de l'une d'elles, à joindre avec l'inventaire de la pièce. Sa configuration est lue par l'éditeur d'automatisation de Home Assistant, et le fichier commence par des consignes pour l'IA, en commentaires YAML : n'utiliser que les noms de l'inventaire, écrire en syntaxe actuelle, sans `!secret` ni adresse IP en dur. Rien n'est écrit sur le serveur : c'est le navigateur qui télécharge le fichier.
+- Si Package Keeper est installé, un lien **Ouvrir dans Package Keeper** lui permet aussi de reprendre l'automatisation dans un package.
+- Les automatisations **sans pièce** sont listées à part, avec un lien pour les ouvrir : donnez-leur une pièce vous-même (menu ⋮ → *Paramètres* → *Pièce*). Entity Brief ne modifie jamais une automatisation ni son entité.
+
 Les packages cassés (qui citent des entités disparues) sont signalés dès la génération. Le fichier est écrit au même endroit que par les boutons ci-dessous.
 
 ### Boutons et action
@@ -130,7 +135,11 @@ data:
 
 Le débutant donne l'export complet ; l'utilisateur plus avancé choisit ce qu'il transmet.
 
-Puis, dans la conversation avec l'IA : *« Voici l'inventaire de ma maison. Écris un package qui passe tous les radiateurs de l'étage en eco quand l'alarme est armée. »*
+### Action publique pour les autres intégrations
+
+`entity_brief.export` est un **contrat public** entre les intégrations SDR : une intégration qui montre un problème rattaché à une pièce, un étage ou une étiquette peut proposer un bouton *Exporter l'inventaire de {pièce}* qui l'appelle. Ses champs sont `areas`, `floors`, `labels`, `domains`, `integrations` et `write`. Tout changement incompatible est annoncé dans le CHANGELOG et fait monter le numéro de version selon SemVer. Les autres intégrations ne détectent Entity Brief que par l'existence de cette action, jamais par ses données internes, et ne l'appellent qu'au clic d'un administrateur.
+
+Puis, dans la conversation avec l'IA : *« Voici l'inventaire de ma maison. Écris un package qui passe tous les radiateurs de l'étage en eco quand plus personne n'est à la maison. »*
 
 ## Fichier des intégrations
 

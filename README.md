@@ -82,6 +82,11 @@ In the sidebar, for administrators. If other SDR integrations are installed (Pac
 2. **Download** the file, then attach it to your conversation with the AI. This also works from the Companion app.
 3. Or **Copy** the inventory and paste it into the conversation. Above 150 KB the panel warns you: some AIs refuse such a long paste, attaching the file is then better.
 
+**After an export by area** (0.13.0), the panel lists the automations of that area, unavailable ones first:
+- **Download the YAML** of one of them, to attach with the area's inventory. Its configuration is read through Home Assistant's automation editor, and the file starts with instructions for the AI, as YAML comments: use only the names of the inventory, write current syntax, no `!secret` and no hard-coded IP address. Nothing is written on the server: the file is downloaded by the browser.
+- If Package Keeper is installed, an **Open in Package Keeper** link also lets it take the automation over in a package.
+- Automations **without an area** are listed in their own section, with a link to open them: give them an area yourself (⋮ menu → *Settings* → *Area*). Entity Brief never changes an automation nor its entity.
+
 Broken packages (citing entities that no longer exist) are reported as soon as the inventory is generated. The file is written to the same place as with the buttons below.
 
 ### Buttons and action
@@ -128,7 +133,11 @@ data:
 
 Beginners give the full export; more advanced users choose what they share.
 
-Then, in the conversation with the AI: *"Here is my home inventory. Write a package that sets every radiator upstairs to eco when the alarm is armed."*
+### Public action for other integrations
+
+`entity_brief.export` is a **public contract** between SDR integrations: an integration that shows a problem tied to an area, a floor or a label may offer an *Export the inventory of {area}* button that calls it. Its fields are `areas`, `floors`, `labels`, `domains`, `integrations` and `write`. Any incompatible change to them is announced in the CHANGELOG and raises the version number according to SemVer. Other integrations detect Entity Brief only by the existence of this action, never through its internal data, and call it only on a click by an administrator.
+
+Then, in the conversation with the AI: *"Here is my home inventory. Write a package that sets every radiator upstairs to eco when nobody is home."*
 
 ## Integrations file
 

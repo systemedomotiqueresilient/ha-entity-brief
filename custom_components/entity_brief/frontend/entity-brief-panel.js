@@ -4,7 +4,7 @@
 // inséré avec textContent, jamais en HTML.
 
 // Doit être identique à VERSION (const.py) : un test le vérifie
-const PANEL_VERSION = "0.12.6";
+const PANEL_VERSION = "0.13.0";
 // Au-delà, certaines IA refusent un collage : mieux vaut joindre le fichier
 const COPY_WARN_BYTES = 150 * 1024;
 
@@ -40,6 +40,17 @@ const TEXTS = {
     integrations: "Intégrations",
     intGenerate: "Générer le fichier des intégrations",
     intDone: "Fichier des intégrations écrit : {path} ({size}), {count} intégration(s).",
+    autoTitle: "Automatisations de {areas}",
+    autoHint: "Pour en corriger une avec votre IA : téléchargez son YAML et joignez-le avec l'inventaire ci-dessus. Le fichier commence par des consignes pour l'IA.",
+    autoHintPk: "Pour en corriger une avec votre IA : téléchargez son YAML et joignez-le avec l'inventaire ci-dessus. Le fichier commence par des consignes pour l'IA. Package Keeper peut aussi la reprendre telle quelle dans un package.",
+    autoNone: "Aucune automatisation dans cette sélection.",
+    unavailable: "indisponible",
+    autoDownload: "Télécharger le YAML",
+    autoOpenPk: "Ouvrir dans Package Keeper",
+    autoFailed: "Lecture impossible dans l'éditeur : cette automatisation vient sans doute d'un package ou d'un fichier YAML.",
+    noAreaTitle: "Automatisations sans pièce ({n})",
+    noAreaHint: "Donnez-leur une pièce pour les retrouver avec l'inventaire de cette pièce : ouvrez-la, puis menu ⋮ → Paramètres → Pièce.",
+    open: "Ouvrir",
   },
   en: {
     title: "Entity Brief",
@@ -68,6 +79,17 @@ const TEXTS = {
     integrations: "Integrations",
     intGenerate: "Generate the integrations file",
     intDone: "Integrations file written: {path} ({size}), {count} integration(s).",
+    autoTitle: "Automations in {areas}",
+    autoHint: "To fix one with your AI: download its YAML and attach it with the inventory above. The file starts with instructions for the AI.",
+    autoHintPk: "To fix one with your AI: download its YAML and attach it with the inventory above. The file starts with instructions for the AI. Package Keeper can also take it over as is in a package.",
+    autoNone: "No automation in this selection.",
+    unavailable: "unavailable",
+    autoDownload: "Download the YAML",
+    autoOpenPk: "Open in Package Keeper",
+    autoFailed: "Cannot read it in the editor: this automation probably comes from a package or a YAML file.",
+    noAreaTitle: "Automations without an area ({n})",
+    noAreaHint: "Give them an area to find them with that area's inventory: open it, then ⋮ menu → Settings → Area.",
+    open: "Open",
     howTitle: "How to use it",
     how: "1. Generate the inventory. 2. Download it and attach the file to your conversation with the AI (or copy and paste it). 3. Ask for what you want: automation, script, scene, blueprint or package. For a question about a single area, a targeted inventory is enough and costs the AI less.",
     folder: "Folder: {dir}",
@@ -99,6 +121,8 @@ const STYLE = `
   ul { list-style: none; padding: 0; margin: 0; }
   li { padding: 8px 0; border-bottom: 1px solid var(--divider-color); }
   li .n { font-family: var(--code-font-family, monospace); font-size: 13px; word-break: break-all; }
+  .bad { color: var(--error-color, #db4437); }
+  summary { cursor: pointer; font-size: 15px; margin: 12px 0 4px; }
   pre { white-space: pre-wrap; font-family: var(--code-font-family, monospace); font-size: 12px; margin: 6px 0 0; }
 `;
 
@@ -189,6 +213,7 @@ class EntityBriefPanel extends HTMLElement {
       const scope = {};
       for (const [key, values] of Object.entries(s.selection)) if (key !== "integrations" && values.length) scope[key] = values;
       s.result = await this._ws("generate", scope);
+      s.lastAreas = scope.areas || [];
       s.message = null;
       s.overview = await this._ws("overview");
     } catch (err) {
@@ -218,6 +243,61 @@ class EntityBriefPanel extends HTMLElement {
       s.busy = false;
       this._render();
     }
+  }
+
+  // Automatisation de l'éditeur (0.13.0) : configuration lue par l'API de l'éditeur de HA,
+  // mise en YAML par le serveur avec les consignes pour l'IA, téléchargée par le navigateur
+  async _downloadAutomation(auto) {
+    const t = this.t;
+    try {
+      let config;
+      try {
+        config = await this._hass.callApi("GET", `config/automation/config/${encodeURIComponent(auto.id)}`);
+      } catch (_err) {
+        throw new Error(t.autoFailed);
+      }
+      const { text } = await this._ws("automation_yaml", { config });
+      const url = URL.createObjectURL(new Blob([text], { type: "text/yaml;charset=utf-8" }));
+      const link = this._el("a", { href: url, download: `${auto.entity_id.replace(/^automation\./, "automation_")}.yaml` });
+      this.shadowRoot.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      this._state.message = { kind: "err", text: this._fmt(t.error, { msg: err.message }) };
+      this._render();
+    }
+  }
+
+  _autoRow(auto, { pk = false, open = false } = {}) {
+    const t = this.t;
+    return this._el("li", {},
+      this._el("div", { text: auto.unavailable ? `${auto.name} · ${t.unavailable}` : auto.name, class: auto.unavailable ? "bad" : null }),
+      this._el("div", { class: "muted n", text: auto.entity_id }),
+      this._el("div", { class: "bar" },
+        open ? this._el("a", { class: "button flat", href: `/config/automation/edit/${encodeURIComponent(auto.id)}`, text: t.open }) : null,
+        open ? null : this._el("button", { class: "flat", text: t.autoDownload, onclick: () => this._downloadAutomation(auto) }),
+        pk ? this._el("a", { class: "button flat", href: `/package-keeper?automation=${encodeURIComponent(auto.id)}`, text: t.autoOpenPk }) : null));
+  }
+
+  // Étape suivante d'un export par pièce (0.13.0)
+  _renderAutomations() {
+    const s = this._state;
+    const o = s.overview;
+    if (!s.result || s.result.kind === "integrations" || !s.lastAreas?.length || !o?.automations) return null;
+    const t = this.t;
+    const names = s.lastAreas.map((id) => o.choices.areas.find((a) => a.id === id)?.name || id).join(", ");
+    const autos = o.automations.filter((a) => s.lastAreas.includes(a.area));
+    const box = this._el("div", {}, this._el("h2", { text: this._fmt(t.autoTitle, { areas: names }) }));
+    if (!autos.length) {
+      box.append(this._el("p", { class: "muted", text: t.autoNone }));
+      return box;
+    }
+    box.append(this._el("p", { class: "muted", text: o.package_keeper ? t.autoHintPk : t.autoHint }));
+    const list = this._el("ul");
+    for (const auto of autos) list.append(this._autoRow(auto, { pk: o.package_keeper }));
+    box.append(list);
+    return box;
   }
 
   // Les adresses signées expirent au bout de 5 minutes : on en redemande une
@@ -363,6 +443,8 @@ class EntityBriefPanel extends HTMLElement {
         this._el("button", { text: t.intGenerate, disabled: s.busy, onclick: () => this._generateIntegrations() })));
     }
     main.append(this._renderResult());
+    const autos = this._renderAutomations();
+    if (autos) main.append(autos);
     wrap.append(main);
 
     const side = this._el("div", { class: "card" }, this._el("h2", { text: t.files }));
@@ -383,6 +465,15 @@ class EntityBriefPanel extends HTMLElement {
       side.append(list);
     }
     side.append(this._el("h2", { text: t.howTitle }), this._el("p", { class: "muted", text: t.how }));
+    // Automatisations sans pièce (0.13.0) : l'utilisateur leur en donne une lui-même
+    const noArea = (o?.automations || []).filter((a) => !a.area);
+    if (noArea.length) {
+      const details = this._el("details", {}, this._el("summary", { text: this._fmt(t.noAreaTitle, { n: noArea.length }) }));
+      const list = this._el("ul");
+      for (const auto of noArea) list.append(this._autoRow(auto, { open: true }));
+      details.append(this._el("p", { class: "muted", text: t.noAreaHint }), list);
+      side.append(details);
+    }
     wrap.append(side);
   }
 }

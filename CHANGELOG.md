@@ -2,6 +2,19 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/). Les versions antérieures à la 0.9.0 sont résumées d'après l'historique git.
 
+## [0.13.0] - 2026-12-24
+
+### Ajouté
+- **Étape suivante après un export par pièce** dans le panneau : les automatisations de la pièce, les indisponibles en tête.
+  - **Télécharger le YAML** d'une automatisation : sa configuration est lue par l'API de l'éditeur de Home Assistant, et le fichier commence par des consignes pour l'IA en commentaires (noms de l'inventaire seulement, syntaxe actuelle, ni `!secret` ni IP en dur). Le navigateur télécharge le fichier : rien n'est écrit sur le serveur. Nouvelle commande WebSocket `entity_brief/automation_yaml` (administrateurs), qui ne lit ni n'écrit aucun fichier.
+  - **Ouvrir dans Package Keeper**, seulement s'il est installé, pour reprendre l'automatisation dans un package. Sinon, ni lien ni mention : les consignes demandent alors une automatisation corrigée à coller dans l'éditeur.
+  - **Automatisations sans pièce**, listées à part avec un lien pour les ouvrir et leur donner une pièce soi-même. Entity Brief ne modifie ni les automatisations ni leurs entités.
+- README, « Action publique pour les autres intégrations » : `entity_brief.export` et ses champs deviennent un contrat public entre intégrations SDR (décision du référent du 2026-12-24). Tout changement incompatible sera annoncé ici, avec numéro de version selon SemVer.
+
+### Modifié
+- Exemple de demande à l'IA dans les README : plus d'alarme (règle commune SDR « Home Assistant n'est pas une alarme »), remplacée par « quand plus personne n'est à la maison ».
+- CHANGELOG et ROADMAP : plus de numéro de demande d'un autre dépôt (règle commune SDR du 2026-12-24).
+
 ## [0.12.6] - 2026-12-22
 
 ### Ajouté
@@ -17,7 +30,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ### Corrigé
 - **Plus aucun accès disque sur la boucle d'événements** (leçon de la revue du catalogue, 2026-12-18) : la vérification du chemin d'un fichier à valider (`validate` avec `path`) passe par l'exécuteur, la comparaison avec le dossier de configuration pour Watchman ne lit plus le disque, et la détection d'une intégration qui remplace une intégration native (fichier des intégrations) passe aussi par l'exécuteur. Une garde dans les tests fait désormais échouer tout appel de ce genre.
-- **Socle `hub_sdr` 0.3.2** (ha-sdr `75eaf0b`, empreintes vérifiées par un test) : plus aucun rechargement automatique de la page quand une nouvelle version est installée ; le bandeau propose un bouton « Recharger la page » (revue du catalogue, PR hacs/default #15482).
+- **Socle `hub_sdr` 0.3.2** (ha-sdr `75eaf0b`, empreintes vérifiées par un test) : plus aucun rechargement automatique de la page quand une nouvelle version est installée ; le bandeau propose un bouton « Recharger la page » (revue du catalogue).
 
 ### Modifié
 - Le panneau vide ses éléments avec `replaceChildren()` : plus aucun `innerHTML`. Un test interdit `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `location.reload` et `sessionStorage` dans le panneau.
@@ -72,7 +85,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## [0.11.1] - 2026-11-29
 
-### Modifié (revue du catalogue, hacs/default #15170)
+### Modifié (revue du catalogue)
 - **Watchman : plus aucune écriture dans sa configuration.** Entity Brief ne modifie plus l'entrée de Watchman (`ignored_files`), même après confirmation. La réparation devient une **information** (sans bouton de correction) qui donne le motif à ajouter soi-même dans les options de Watchman (`<dossier>/entity_brief*.yaml`), ou propose d'exporter dans `/share` (chemin par défaut sur HAOS). Entity Brief lit toujours la configuration de Watchman, seulement pour retirer la réparation dès que l'export est couvert. Notification persistante et message au téléphone admin reformulés en conséquence.
 - **Actions réservées aux administrateurs** : `entity_brief.export` et `entity_brief.validate` sont enregistrées avec `async_register_admin_service`. Un utilisateur non administrateur reçoit un refus (`Unauthorized`). Les appels sans utilisateur (automatisations, scripts, Package Keeper) restent autorisés.
 

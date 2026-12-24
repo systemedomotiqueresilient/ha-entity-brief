@@ -36,8 +36,10 @@ from homeassistant.helpers import (
     label_registry as lr,
 )
 import voluptuous as vol
+import yaml
 
 from . import hub_sdr
+from .automations import automation_text, editor_automations
 from .const import DATA_LAST_RESULT, DOMAIN, VERSION
 from .exporter import export_options, resolve_output_path
 from .integrations import async_known_domains
@@ -158,8 +160,37 @@ async def ws_overview(
                 "integrations": await _integration_choices(hass, entry),
             },
             "package_keeper": "package_keeper" in hass.config.components,
+            # Étape suivante d'un export par pièce, automatisations sans pièce (0.13.0)
+            "automations": editor_automations(hass),
         },
     )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/automation_yaml", vol.Required("config"): dict}
+)
+@websocket_api.async_response
+async def ws_automation_yaml(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """YAML d'une automatisation avec les consignes pour l'IA (0.13.0). Le panneau a lu sa
+    configuration par l'API de l'éditeur de HA ; rien n'est lu ni écrit sur le disque."""
+    if _entry(hass) is None:
+        connection.send_error(msg["id"], "not_loaded", "Entity Brief n'est pas chargé")
+        return
+    try:
+        text = await hass.async_add_executor_job(
+            lambda: automation_text(
+                msg["config"],
+                lang=hass.config.language or "en",
+                package_keeper="package_keeper" in hass.config.components,
+            )
+        )
+    except yaml.YAMLError as err:
+        connection.send_error(msg["id"], "invalid_config", str(err))
+        return
+    connection.send_result(msg["id"], {"text": text})
 
 
 @websocket_api.require_admin
@@ -263,6 +294,7 @@ def async_register_api(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_generate)
     websocket_api.async_register_command(hass, ws_generate_integrations)
     websocket_api.async_register_command(hass, ws_hub_status)
+    websocket_api.async_register_command(hass, ws_automation_yaml)
     hass.http.register_view(DownloadView())
 
 

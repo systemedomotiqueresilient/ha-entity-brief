@@ -42,8 +42,14 @@ ruff check custom_components/
 cd ../ha-core && python3 -m script.hassfest --action validate --integration-path ../ha-entity-brief/custom_components/entity_brief
 ```
 
+## Automatisations de l'éditeur (0.13.0)
+- Après un export par pièce, le panneau liste les automatisations de la pièce (registre des entités et état public) ; leur configuration est lue par le panneau avec l'API de l'éditeur de HA (`GET config/automation/config/<id>`), jamais en lisant `automations.yaml`. `automation_yaml` ne fait que la mettre en YAML avec les consignes ; le fichier se télécharge dans le navigateur (Blob), rien n'est écrit sur le serveur.
+- Pas de surveillance des automatisations ni de réparation à leur sujet : c'est le rôle de HA, Spook, Sentinel et Sentinel Report (décision du 2026-12-24, « Sentinel Report signale, Entity Brief exporte »). On ne touche ni à l'automatisation ni à son entité (pièce comprise) : liens seulement.
+- **Contrat public** : `entity_brief.export` et ses champs (`areas`, `floors`, `labels`, `domains`, `integrations`, `write`). Un changement incompatible s'annonce dans la note 02 et le CHANGELOG, avec numéro selon SemVer.
+
 ## Package Keeper (hors catalogue)
 - Package Keeper a été refusé au catalogue par défaut (2026-12-08) : il écrit du YAML de l'utilisateur. Entity Brief peut le **signaler** (page Compléments, README), toujours présenté comme « dépôt personnalisé, hors catalogue, qui écrit des fichiers YAML dans le dossier packages ».
+- Lien « Ouvrir dans Package Keeper » (0.13.0) : affiché seulement si `package_keeper` est chargé, simple navigation vers `/package-keeper?automation=<id>` ; sans lui, aucune mention, et le téléchargement reste disponible.
 - Interdit : l'installer ou ajouter son dépôt par programme, le réclamer par une réparation ou une notification, en faire dépendre une fonction, le citer dans les réponses de `validate`, embarquer son code.
 
 ## Lien « Fiche de l'intégration » (2026-12-14)
@@ -66,6 +72,8 @@ Un changement de statut sans version (PR, refus, nouvelle exigence de HA) décle
 - **Aucun accès disque sur la boucle d'événements** (stat, realpath, resolve, exists, is_file, open…) : tout passe par `hass.async_add_executor_job`. La garde `no_disk_access_in_event_loop` de `tests/conftest.py` fait échouer tout test qui en fait.
 
 ## Règles communes à retenir (note 00)
+- **Jamais de numéro de PR ou d'issue d'un autre dépôt** (owner/dépôt#n, adresse, ni même « #n ») dans un message de commit ou le CHANGELOG (2026-12-24).
+- **« Home Assistant n'est pas une alarme »** : jamais présenter HA ni Entity Brief comme un dispositif d'alarme ou de sécurité ; écrire « alerte », « notification » ou « avertissement ».
 - **Identité Git** : auteur et committer `systemedomotiqueresilient <317274367+systemedomotiqueresilient@users.noreply.github.com>` ; Claude comme co-auteur accepté ; jamais l'ancienne adresse noreply sans l'id, ni une adresse personnelle. Contrôle : `git log --all --format='%an <%ae> | %cn <%ce>' | sort -u`.
 - **CHANGELOG** : phrase d'en-tête Keep a Changelog 1.1.0 (fr) et SemVer ; rubriques Ajouté, Modifié, Obsolète, Supprimé, Corrigé, Sécurité.
 - **Dépôt GitHub** : description en anglais ; zip construit à chaque push sur main (job `build-zip` de `validate.yml`) ; topics fixés par Mathieu avec `gh repo edit`, contrôlés par le job `repository`.
